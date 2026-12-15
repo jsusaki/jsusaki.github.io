@@ -34,7 +34,7 @@ Set `draft = false` (or delete the line) to publish, then commit and push.
 
 - **Projects** share one layout: `summary` and `repo` in the front matter, then Problem (optional), Features, Design, Next steps, Resources. `archetypes/projects.md` sets it up.
 - **Cover image:** put `cover.png` (or `.jpg`/`.webp`) in the post folder; the grid picks it up automatically.
-- **Tags:** off for now. To turn them on, delete the `disableKinds` line in `hugo.toml` and add `tags = ["games", "ai"]` to posts.
+- **Tags and RSS:** off for now. To turn either on, remove `"taxonomy", "term"` or `"rss"` from `disableKinds` in `hugo.toml` and add `tags = ["games", "ai"]` to posts.
 - **No TOC on a page:** `toc = false` in its front matter.
 
 ## Upgrading Hugo

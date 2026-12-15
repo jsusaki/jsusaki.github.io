@@ -3,7 +3,7 @@ locale = "en-us"
 title = "Abstract Concept"
 theme = "abstract"
 mainSections = ["projects", "blog"]
-disableKinds = ["taxonomy", "term"] # no tags yet; remove to enable /tags/
+disableKinds = ["taxonomy", "term", "rss"] # no tags or feeds; remove an entry to enable it
 
 [pagination]
   pagerSize = 12
@@ -18,9 +18,6 @@ disableKinds = ["taxonomy", "term"] # no tags yet; remove to enable /tags/
   [[params.links]]
     name = "GitHub"
     url = "https://github.com/jsusaki"
-  [[params.links]]
-    name = "RSS"
-    url = "/index.xml"
 
 [[menu.main]]
   name = "Projects"
