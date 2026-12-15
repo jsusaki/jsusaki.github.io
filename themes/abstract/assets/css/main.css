@@ -228,18 +228,10 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   box-shadow: 0 0 calc(var(--u) * .5) rgb(255 255 255 / .3);
 }
 
-/* Glitch: for a quarter second the band tears into slices, one inverted.
-   The more entropy has accumulated, the more often it happens (cubes.js). */
-#cubes.glitch { animation: glitch .26s steps(1, end) both; }
-@keyframes glitch {
-  0%   { transform: translateX(-.6rem); clip-path: inset(0 0 58% 0); }
-  15%  { transform: translateX(.9rem);  clip-path: inset(34% 0 41% 0); filter: invert(1); }
-  30%  { transform: translateX(-.2rem); clip-path: inset(62% 0 4% 0); filter: none; }
-  45%  { transform: none;               clip-path: inset(8% 0 72% 0); }
-  60%  { transform: translateX(.35rem); clip-path: inset(0 0 0 0); }
-  80%  { transform: translateX(-.15rem) scaleY(.985); clip-path: inset(47% 0 49% 0); }
-  100% { transform: none; clip-path: none; filter: none; }
-}
+/* Glitch (driven by cubes.js): the rendered image is torn into horizontal bands
+   shifted sideways by the #tear SVG filter, sometimes stretched. No easing:
+   it cuts in and snaps back. */
+#cubes.tear { filter: url(#tear); transform: scaleX(var(--stretch, 1)); }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
