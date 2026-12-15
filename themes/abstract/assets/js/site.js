@@ -85,7 +85,7 @@
   // Glitch sfx: a tenth of a second of white noise, cut hard, for each click on
   // a link or the cube. A plain click on a link waits for the noise to play
   // (120 ms) before leaving the page. On unless switched off (the header's
-  // GLITCH SFX switch); the choice is kept in this browser.
+  // SFX switch); the choice is kept in this browser.
   let sfx = localStorage.getItem('sfx') !== 'off';
   const sfxButton = document.querySelector('.sfx');
   const showSfx = () => {
