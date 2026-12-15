@@ -64,7 +64,7 @@
     tag.textContent = `${String(n).padStart(2, '0')} ${n.toString(2).padStart(5, '0')}${n === CORE ? ' core' : ''}`;
     tagLayer.append(tag);
     tags.push(tag);
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
     lines.append(line);
     leaders.push(line);
   }
@@ -178,7 +178,8 @@
           ns.slice(c * rows, (c + 1) * rows).sort((a, b) => pts[a].y - pts[b].y).forEach((n, r) => {
             const x = PAD + c * colW + (colW - lw) / 2;
             const y = Math.max(PAD, box.t - GAP - lh - (rows - 1 - r) * row);
-            slots[n] = { x, y, align: 'center', ax: x + lw / 2, ay: y + lh + 3 };
+            const fromRight = pts[n].x > x + lw / 2; // the line comes in on the side facing its piece
+            slots[n] = { x, y, align: fromRight ? 'right' : 'left', ax: fromRight ? x + lw + 4 : x - 4, ay: y + lh / 2 };
           });
         }
       }
@@ -192,11 +193,13 @@
   const drawLines = () => {
     const base = root.getBoundingClientRect();
     cubes.forEach((c, n) => {
-      const p = centre(c, base), l = leaders[n];
-      l.setAttribute('x1', p.x.toFixed(1));
-      l.setAttribute('y1', p.y.toFixed(1));
-      l.setAttribute('x2', slots[n].ax.toFixed(1));
-      l.setAttribute('y2', slots[n].ay.toFixed(1));
+      // Piece -> 45° diagonal to the label's height -> horizontal into the label.
+      // If 45° would overshoot, the diagonal steepens, leaving a short horizontal.
+      const p = centre(c, base), { ax, ay } = slots[n];
+      const sx = Math.sign(ax - p.x) || 1;
+      let ex = p.x + sx * Math.abs(ay - p.y);
+      if (sx * (ax - ex) < 12) ex = ax - sx * 12;
+      leaders[n].setAttribute('points', `${p.x.toFixed(1)},${p.y.toFixed(1)} ${ex.toFixed(1)},${ay.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)}`);
     });
     follow = requestAnimationFrame(drawLines);
   };
