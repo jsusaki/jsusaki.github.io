@@ -15,9 +15,23 @@
     tick();
   }
 
-  // Clicks sound: a tenth of a second of white noise, cut hard, for each link
-  // and for the cube. A plain click on a link waits for the noise to play
-  // (120 ms) before leaving the page.
+  // Glitch sfx: a tenth of a second of white noise, cut hard, for each click on
+  // a link or the cube. A plain click on a link waits for the noise to play
+  // (120 ms) before leaving the page. On unless switched off (the home page's
+  // GLITCH SFX switch); the choice is kept in this browser.
+  let sfx = localStorage.getItem('sfx') !== 'off';
+  const sfxButton = document.querySelector('.sfx');
+  const showSfx = () => {
+    if (!sfxButton) return;
+    sfxButton.setAttribute('aria-pressed', sfx);
+    sfxButton.textContent = sfx ? 'Glitch sfx on' : 'Glitch sfx off';
+  };
+  showSfx();
+  sfxButton?.addEventListener('click', () => {
+    sfx = !sfx;
+    localStorage.setItem('sfx', sfx ? 'on' : 'off');
+    showSfx();
+  });
   let ctx, hiss;
   const burst = () => {
     if (!ctx) {
@@ -35,7 +49,7 @@
   };
   document.addEventListener('click', e => {
     const target = e.target.closest('a[href], #cubes');
-    if (!target) return;
+    if (!target || !sfx) return;
     burst();
     const plain = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
     const samePage = target.hash && target.pathname === location.pathname;

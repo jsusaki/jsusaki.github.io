@@ -123,7 +123,7 @@
   soundButton.addEventListener('click', () => {
     const on = sound.toggle();
     soundButton.setAttribute('aria-pressed', on);
-    soundButton.textContent = on ? 'Sound on' : 'Sound off';
+    soundButton.textContent = on ? 'Music on' : 'Music off';
   });
 
   // Readout and phase.
