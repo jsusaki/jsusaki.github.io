@@ -3,8 +3,6 @@ title = "About"
 aliases = ["/contact/"]
 +++
 
-Hi there! If you have come this far, then probably you want to know more about me for whatever reason.
-
 My name is Jun-Ichi Susaki. I'm a programmer with broad interest.
 
 I'm interested in complex systems, primarily focusing on the intersection of Computer Science and Neuroscience/Biology.
