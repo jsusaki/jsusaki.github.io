@@ -5,10 +5,11 @@
     <div class="scene"></div>
     <div class="tags"></div>
   </div>
-  <div class="readout">
-    <span class="step" aria-hidden="true"></span>
-    <span class="entropy" aria-hidden="true"></span>
-    <span class="bits" aria-hidden="true"></span>
+  {{/* Readout, centred under the cube: state | one bar per piece | entropy with a meter. */}}
+  <div class="readout" aria-hidden="true">
+    <span class="step"><span class="n"></span><span class="v"></span></span>
+    <span class="bits"></span>
+    <span class="entropy"><span class="n">entropy</span><span class="v"></span><i class="meter"></i></span>
   </div>
 </div>
 {{/* The glitch: shifts the rendered image sideways in hard-edged horizontal bands.

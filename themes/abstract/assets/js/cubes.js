@@ -18,8 +18,8 @@
   if (!stage || !root) return;
   const scene = root.querySelector('.scene');
   const tagLayer = root.querySelector('.tags');
-  const stepOut = stage.querySelector('.step');
-  const entropyOut = stage.querySelector('.entropy');
+  const [stepN, stepV] = stage.querySelectorAll('.step span');
+  const entropyV = stage.querySelector('.entropy .v');
   const bitRow = stage.querySelector('.bits');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -92,11 +92,14 @@
   // Readout and phase.
   const MOVE = 1800; // ms; matches the #cubes .cube transition in main.css
   const HOLD = 6500; // ms between steps
-  const NAMES = { blackbox: '01 / 04   black box', decompose: '02 / 04   decompose', whitebox: '03 / 04   white box', recompose: '04 / 04   recompose' };
+  const NAMES = { blackbox: ['01 / 04', 'black box'], decompose: ['02 / 04', 'decompose'], whitebox: ['03 / 04', 'white box'], recompose: ['04 / 04', 'recompose'] };
   const write = (scrambled = false) => {
     const f = scrambled ? scramble : s => s;
-    stepOut.textContent = f(NAMES[stage.dataset.phase]);
-    entropyOut.textContent = f(`entropy ${entropy.toFixed(3)}`);
+    const [n, name] = NAMES[stage.dataset.phase];
+    stepN.textContent = f(n);
+    stepV.textContent = f(name);
+    entropyV.textContent = f(entropy.toFixed(3));
+    stage.style.setProperty('--entropy', entropy); // the meter
   };
   const setPhase = name => { stage.dataset.phase = name; write(); };
 
