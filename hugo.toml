@@ -1,0 +1,57 @@
+baseURL = "https://jsusaki.github.io/"
+locale = "en-us"
+title = "Abstract Concept"
+theme = "PaperMod"
+copyright = "© femto"
+
+[pagination]
+  pagerSize = 10
+
+[outputs]
+  home = ["HTML", "RSS"]
+
+[params]
+  description = "femto's abstractions: brains, minds, machines, and games"
+  author = "femto"
+  defaultTheme = "auto"
+  mainSections = ["blog", "projects"]
+  ShowReadingTime = true
+  ShowCodeCopyButtons = true
+  ShowPostNavLinks = true
+  ShowToc = true
+  TocOpen = false
+
+  [params.assets]
+    favicon = "favicon-32x32.png"
+    favicon16x16 = "favicon-16x16.png"
+    favicon32x32 = "favicon-32x32.png"
+    apple_touch_icon = "apple-touch-icon.png"
+
+  [params.homeInfoParams]
+    Title = "Abstract Concept"
+    Content = "Notes and projects on brains, minds, machines, and games."
+
+  [[params.socialIcons]]
+    name = "github"
+    url = "https://github.com/jsusaki"
+
+  [[params.socialIcons]]
+    name = "rss"
+    url = "index.xml"
+
+[[menu.main]]
+  name = "Blog"
+  url = "/blog/"
+  weight = 1
+[[menu.main]]
+  name = "Projects"
+  url = "/projects/"
+  weight = 2
+[[menu.main]]
+  name = "Tags"
+  url = "/tags/"
+  weight = 3
+[[menu.main]]
+  name = "About"
+  url = "/about/"
+  weight = 4
