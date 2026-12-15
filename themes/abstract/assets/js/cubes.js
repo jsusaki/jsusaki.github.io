@@ -30,7 +30,11 @@
   // Build the 27 pieces, and for each a bar in the bit row and a data label.
   // Faces: front, back, right, left, top, bottom (the CSS shades them in this order).
   const faces = ['rotateY(0)', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
-  const cubes = [], bits = [], tags = [];
+  const cubes = [], bits = [], tags = [], leaders = [];
+  const moving = () => bits.some(b => b.classList.contains('move'));
+  let armed = false; // labels are due as soon as the pieces stop moving
+  const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  tagLayer.append(lines);
   for (let n = 0; n < 27; n++) {
     const cube = document.createElement('div');
     cube.className = n === CORE ? 'cube core' : 'cube';
@@ -48,13 +52,20 @@
     // A bar dims while its piece is moving.
     cube.addEventListener('transitionrun', e => { if (e.target === cube) bit.classList.add('move'); });
     for (const end of ['transitionend', 'transitioncancel']) {
-      cube.addEventListener(end, e => { if (e.target === cube) bit.classList.remove('move'); });
+      cube.addEventListener(end, e => {
+        if (e.target !== cube) return;
+        bit.classList.remove('move');
+        if (armed && !moving()) showTags(true); // the white box has fully landed
+      });
     }
 
     const tag = document.createElement('span');
     tag.textContent = `${String(n).padStart(2, '0')} ${n.toString(2).padStart(5, '0')}${n === CORE ? ' core' : ''}`;
     tagLayer.append(tag);
     tags.push(tag);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    lines.append(line);
+    leaders.push(line);
   }
 
   // White box: the 26 outer pieces on two rings around the core.
@@ -153,20 +164,74 @@
   };
   const setPhase = name => { stage.dataset.phase = name; write(); sound.phase(name); };
 
-  // Data labels follow their pieces on screen while the white box is open.
-  let follow = 0;
-  const placeTags = () => {
+  // Data labels: set out clear of the ring, each joined to its piece by a line.
+  // Wide stage: two columns beside the ring, each sorted top to bottom.
+  // Narrow stage: rows above it (the room below is taken by the readout), sorted left to right.
+  // The labels stay put while the ring turns; the lines follow the pieces.
+  const GAP = 28, PAD = 12;
+  let slots = [], follow = 0;
+  const centre = (c, base) => {
+    const r = c.getBoundingClientRect();
+    return { x: (r.left + r.right) / 2 - base.left, y: (r.top + r.bottom) / 2 - base.top, l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top };
+  };
+  const layoutTags = () => {
+    const base = root.getBoundingClientRect();
+    const W = base.width, H = base.height - stage.querySelector('.readout').offsetHeight - 2 * PAD;
+    const pts = cubes.map(c => centre(c, base));
+    const faces = [...scene.querySelectorAll('i')].map(f => centre(f, base)); // the ring's full extent, faces included
+    const box = { l: Math.min(...faces.map(p => p.l)), r: Math.max(...faces.map(p => p.r)), t: Math.min(...faces.map(p => p.t)), b: Math.max(...faces.map(p => p.b)) };
+    const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
+    const lw = Math.max(...tags.map(t => t.offsetWidth)), lh = tags[0].offsetHeight, row = lh * 1.6;
+    const all = pts.map((p, n) => n);
+    slots = [];
+    if (box.l - GAP - lw >= PAD) {
+      for (const left of [true, false]) {
+        const ns = all.filter(n => (pts[n].x < cx) === left).sort((a, b) => pts[a].y - pts[b].y);
+        const step = Math.min(lh * 2.2, (H - PAD - lh) / Math.max(1, ns.length - 1));
+        const y0 = Math.max(PAD, Math.min(cy - step * (ns.length - 1) / 2, H - step * (ns.length - 1)) - lh / 2);
+        const x = left ? box.l - GAP - lw : box.r + GAP;
+        ns.forEach((n, m) => {
+          const y = y0 + m * step;
+          slots[n] = { x, y, align: left ? 'right' : 'left', ax: left ? x + lw + 4 : x - 4, ay: y + lh / 2 };
+        });
+      }
+    } else {
+      {
+        const ns = all.sort((a, b) => pts[a].x - pts[b].x);
+        const fit = Math.max(1, Math.floor((W - 2 * PAD) / (lw + PAD)));
+        const rows = Math.ceil(ns.length / fit), cols = Math.ceil(ns.length / rows);
+        const colW = (W - 2 * PAD) / cols;
+        for (let c = 0; c < cols; c++) {
+          ns.slice(c * rows, (c + 1) * rows).sort((a, b) => pts[a].y - pts[b].y).forEach((n, r) => {
+            const x = PAD + c * colW + (colW - lw) / 2;
+            const y = Math.max(PAD, box.t - GAP - lh - (rows - 1 - r) * row);
+            slots[n] = { x, y, align: 'center', ax: x + lw / 2, ay: y + lh + 3 };
+          });
+        }
+      }
+    }
+    tags.forEach((t, n) => {
+      t.style.width = lw + 'px';
+      t.style.textAlign = slots[n].align;
+      t.style.transform = `translate(${slots[n].x.toFixed(1)}px, ${slots[n].y.toFixed(1)}px)`;
+    });
+  };
+  const drawLines = () => {
     const base = root.getBoundingClientRect();
     cubes.forEach((c, n) => {
-      const r = c.getBoundingClientRect();
-      tags[n].style.transform = `translate(${(r.right - base.left + 3).toFixed(1)}px, ${(r.top - base.top - 2).toFixed(1)}px)`;
+      const p = centre(c, base), l = leaders[n];
+      l.setAttribute('x1', p.x.toFixed(1));
+      l.setAttribute('y1', p.y.toFixed(1));
+      l.setAttribute('x2', slots[n].ax.toFixed(1));
+      l.setAttribute('y2', slots[n].ay.toFixed(1));
     });
-    follow = requestAnimationFrame(placeTags);
+    follow = requestAnimationFrame(drawLines);
   };
   const showTags = on => {
+    armed = false;
     cancelAnimationFrame(follow);
     stage.classList.toggle('read', on);
-    if (on) placeTags();
+    if (on) { layoutTags(); drawLines(); }
   };
 
   // Glitch: for a few frames the image tears into horizontal bands shifted
@@ -221,13 +286,13 @@
     });
     // Once everything has landed: the black box closes, or the white box becomes readable.
     if (recompose) settle = setTimeout(() => { setPhase('blackbox'); glitch(); }, last + MOVE);
-    if (s.name === 'whitebox') settle = setTimeout(() => showTags(true), last + MOVE);
+    if (s.name === 'whitebox') settle = setTimeout(() => (moving() ? (armed = true) : showTags(true)), last + MOVE);
   };
 
   // One cube = 1/9 of the band's shorter side, so every step fits on phones too.
   const resize = () => root.style.setProperty('--u', Math.min(root.clientHeight, root.clientWidth) / 9 + 'px');
   resize();
-  addEventListener('resize', resize);
+  addEventListener('resize', () => { resize(); if (stage.classList.contains('read')) layoutTags(); });
   show();
 
   let timer = null;
