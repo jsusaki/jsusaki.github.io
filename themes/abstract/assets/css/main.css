@@ -173,6 +173,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   height: 62vh;
   margin-inline: calc(50% - 50vw);
 }
+@media (max-aspect-ratio: 3/4) { .stage { height: 80vh; } } /* portrait phones: room above the ring for the data labels */
 #cubes {
   position: absolute;
   inset: 0;
@@ -198,7 +199,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   position: absolute;
   left: 0;
   top: 0;
-  font: 10px/1 var(--mono);
+  font: 11px/1 var(--mono);
   letter-spacing: .08em;
   color: var(--fg);
   white-space: pre;

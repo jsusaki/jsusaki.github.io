@@ -141,7 +141,7 @@
   // Wide stage: two columns beside the ring, each sorted top to bottom.
   // Narrow stage: rows above it (the room below is taken by the readout), sorted left to right.
   // The labels stay put while the ring turns; the lines follow the pieces.
-  const GAP = 28, PAD = 12;
+  const GAP = 40, PAD = 12;
   let slots = [], follow = 0;
   const centre = (c, base) => {
     const r = c.getBoundingClientRect();
@@ -149,18 +149,18 @@
   };
   const layoutTags = () => {
     const base = root.getBoundingClientRect();
-    const W = base.width, H = base.height - stage.querySelector('.readout').offsetHeight - 2 * PAD;
+    const W = base.width, H = stage.querySelector('.readout').offsetTop - 2 * PAD; // usable height: down to the readout
     const pts = cubes.map(c => centre(c, base));
     const faces = [...scene.querySelectorAll('i')].map(f => centre(f, base)); // the ring's full extent, faces included
     const box = { l: Math.min(...faces.map(p => p.l)), r: Math.max(...faces.map(p => p.r)), t: Math.min(...faces.map(p => p.t)), b: Math.max(...faces.map(p => p.b)) };
     const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
-    const lw = Math.max(...tags.map(t => t.offsetWidth)), lh = tags[0].offsetHeight, row = lh * 1.6;
+    const lw = Math.max(...tags.map(t => t.offsetWidth)), lh = tags[0].offsetHeight;
     const all = pts.map((p, n) => n);
     slots = [];
     if (box.l - GAP - lw >= PAD) {
       for (const left of [true, false]) {
         const ns = all.filter(n => (pts[n].x < cx) === left).sort((a, b) => pts[a].y - pts[b].y);
-        const step = Math.min(lh * 2.2, (H - PAD - lh) / Math.max(1, ns.length - 1));
+        const step = Math.min(lh * 3, (H - PAD - lh) / Math.max(1, ns.length - 1)); // generous, if the stage allows
         const y0 = Math.max(PAD, Math.min(cy - step * (ns.length - 1) / 2, H - step * (ns.length - 1)) - lh / 2);
         const x = left ? box.l - GAP - lw : box.r + GAP;
         ns.forEach((n, m) => {
@@ -174,10 +174,11 @@
         const fit = Math.max(1, Math.floor((W - 2 * PAD) / (lw + PAD)));
         const rows = Math.ceil(ns.length / fit), cols = Math.ceil(ns.length / rows);
         const colW = (W - 2 * PAD) / cols;
+        const row = Math.min(lh * 3, (box.t - GAP - lh - PAD) / Math.max(1, rows - 1)); // as far apart as the room above allows
         for (let c = 0; c < cols; c++) {
           ns.slice(c * rows, (c + 1) * rows).sort((a, b) => pts[a].y - pts[b].y).forEach((n, r) => {
             const x = PAD + c * colW + (colW - lw) / 2;
-            const y = Math.max(PAD, box.t - GAP - lh - (rows - 1 - r) * row);
+            const y = box.t - GAP - lh - (rows - 1 - r) * row;
             const fromRight = pts[n].x > x + lw / 2; // the line comes in on the side facing its piece
             slots[n] = { x, y, align: fromRight ? 'right' : 'left', ax: fromRight ? x + lw + 4 : x - 4, ay: y + lh / 2 };
           });
