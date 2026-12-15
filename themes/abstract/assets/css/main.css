@@ -25,17 +25,18 @@ a { color: inherit; }
 img { max-width: 100%; height: auto; }
 
 /* Links: a white bar wipes in on hover (the old theme's signature). */
-.menu a, .content a, .toc a, .prev-next a, .meta a, .site-footer a, .pagination a {
+a:not(.card) {
   text-decoration: none;
+  padding: 0 .2em;
   background: linear-gradient(var(--fg), var(--fg)) no-repeat left / 0 100%;
   transition: background-size .5s var(--ease), color .5s var(--ease);
 }
-.content a { text-decoration: underline; }
-.menu a:hover, .content a:hover, .toc a:hover, .prev-next a:hover, .meta a:hover,
-.site-footer a:hover, .pagination a:hover {
+.content a { text-decoration: underline; padding: 0; }
+a:not(.card):is(:hover, :focus-visible) {
   background-size: 100% 100%;
   color: #000;
   text-decoration: none;
+  outline: none;
 }
 
 /* Header */
@@ -49,9 +50,9 @@ img { max-width: 100%; height: auto; }
   position: relative;
   z-index: 1;
 }
-.site-title { text-decoration: none; letter-spacing: .1em; }
-.menu { display: flex; gap: 1.25rem; letter-spacing: .1em; }
-.menu a { color: var(--muted); padding: 0 .2em; }
+.site-title { letter-spacing: .1em; margin-left: -.2em; } /* offset padding so text aligns with the edge */
+.menu { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; letter-spacing: .1em; }
+.menu a { color: var(--muted); }
 .menu a[aria-current] { color: var(--fg); }
 
 .site-footer {
