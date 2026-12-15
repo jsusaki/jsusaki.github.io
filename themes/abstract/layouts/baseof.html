@@ -9,5 +9,19 @@
     {{ block "main" . }}{{ end }}
   </main>
   {{ partial "footer.html" . }}
+  {{/* Link glitch: three fixed tears (horizontal bands shifted sideways), stepped through by
+       the link-glitch animation in main.css. Same technique as the cube's #tear filter. */}}
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    {{ range slice (slice "t1" 3 "0.18" 11) (slice "t2" 11 "0.32" -9) (slice "t3" 29 "0.15" -8) }}
+    <filter id="{{ index . 0 }}" x="-10%" y="0" width="120%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0 {{ index . 2 }}" numOctaves="1" seed="{{ index . 1 }}" result="noise"/>
+      <feComponentTransfer in="noise" result="bands">
+        <feFuncR type="discrete" tableValues="0.5 0.5 0 0.5 1 0.5 0.5 0.2 0.5 0.8 0.5"/>
+        <feFuncG type="discrete" tableValues="0.5"/>
+      </feComponentTransfer>
+      <feDisplacementMap in="SourceGraphic" in2="bands" scale="{{ index . 3 }}" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    {{ end }}
+  </svg>
 </body>
 </html>
