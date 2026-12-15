@@ -44,6 +44,15 @@ img { max-width: 100%; height: auto; }
 /* Links brighten to white; nothing slides or wipes. */
 a { color: inherit; text-decoration: none; transition: color .6s; }
 a:is(:hover, :focus-visible) { color: var(--hi); outline: none; }
+/* A slight glitch as a link is touched: a fifth of a second of offset
+   ghosts and one sliced frame, then still. Reduced motion: none (see end). */
+:is(a, .sound):is(:hover, :focus-visible) { animation: link-glitch .2s steps(1, end); }
+@keyframes link-glitch {
+  0%  { text-shadow: 2px 0 var(--hi), -2px 0 rgb(255 255 255 / .35); }
+  25% { text-shadow: -3px 0 var(--hi); clip-path: inset(0 0 45% 0); }
+  50% { text-shadow: 1px 0 rgb(255 255 255 / .5); clip-path: inset(40% 0 0 0); }
+  75% { text-shadow: -1px 0 var(--hi); clip-path: none; }
+}
 .content a, .intro a {
   color: var(--hi);
   text-decoration: underline 1px var(--muted);
