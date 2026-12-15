@@ -2,6 +2,8 @@ baseURL = "https://jsusaki.github.io/"
 locale = "en-us"
 title = "Abstract Concept"
 theme = "abstract"
+mainSections = ["projects", "blog"]
+disableKinds = ["taxonomy", "term"] # no tags yet; remove to enable /tags/
 
 [pagination]
   pagerSize = 12

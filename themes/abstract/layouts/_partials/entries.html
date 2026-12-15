@@ -1,0 +1,6 @@
+{{/* A plain dated list of pages. Pass the pages as the context. */}}
+<ul class="entries">
+  {{ range . }}
+  <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> {{ partial "date.html" . }}</li>
+  {{ end }}
+</ul>

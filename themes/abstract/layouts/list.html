@@ -1,18 +1,21 @@
 {{ define "main" }}
 <h1 class="page-title">{{ .Title }}</h1>
 {{ .Content }}
+{{ $pages := (.Paginate .Pages).Pages }}
+{{ if eq .Params.view "list" }}
+  {{ partial "entries.html" $pages }}
+{{ else }}
 <section class="grid">
-  {{ range (.Paginate .Pages).Pages }}
+  {{ range $pages }}
   <a class="card" href="{{ .RelPermalink }}">
     {{ with .Resources.GetMatch "cover.*" }}{{ with .Fill "800x600 webp" }}
     <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy">
     {{ end }}{{ end }}
-    <span class="card-text">
-      <strong>{{ .Title }}</strong>
-      {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006. 1. 2" }}</time>{{ end }}
-    </span>
+    <strong>{{ .Title }}</strong>
+    {{ partial "date.html" . }}
   </a>
   {{ end }}
 </section>
+{{ end }}
 {{ partial "pagination.html" . }}
 {{ end }}

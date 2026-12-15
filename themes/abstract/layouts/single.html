@@ -3,7 +3,7 @@
   <h1 class="page-title">{{ .Title }}</h1>
   {{ if .Section }}
   <p class="meta">
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006. 1. 2" }}</time>
+    {{ partial "date.html" . }}
     {{ range .GetTerms "tags" }} · <a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
   </p>
   {{ end }}

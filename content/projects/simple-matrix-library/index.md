@@ -3,7 +3,6 @@ title = "Simple Matrix Library"
 date = 2019-04-15
 +++
 
-## Introduction
 This is a simple matrix library for numerical optimizations, 2D and 3D applications.
 It only supports floating point number for now.
 

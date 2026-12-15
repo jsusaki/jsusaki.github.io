@@ -3,7 +3,6 @@ title = "Simple Chess Engine"
 date = 2019-03-25
 +++
 
-## Introduction
 This is a simple implementation of a chess program with minimax algorithm and alpha-beta pruning.
 
 Namely, chess engine at its core.

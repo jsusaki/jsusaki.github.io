@@ -30,8 +30,8 @@
     c.style.transform = `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${-y}), calc(var(--u) * ${z})) rotateY(${r}deg)`;
   });
 
-  // One cube = 1/12 of the viewport height (a 50° camera, 13 units away).
-  const resize = () => root.style.setProperty('--u', innerHeight / 12.12 + 'px');
+  // One cube = 1/9 of the band's shorter side, so every formation fits on phones too.
+  const resize = () => root.style.setProperty('--u', Math.min(root.clientHeight, root.clientWidth) / 9 + 'px');
   resize();
   addEventListener('resize', resize);
   place(block);
@@ -39,7 +39,8 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cycle = [spread, scatter, spread, block];
   let step = 0;
-  setInterval(() => place(cycle[step++ % cycle.length]), 5000);
+  const tick = () => place(cycle[step++ % cycle.length]);
+  setTimeout(() => { tick(); setInterval(tick, 5000); }, 1200);
   addEventListener('mousemove', e => {
     const dx = (e.clientX / innerWidth * 2 - 1) * 4, dy = (e.clientY / innerHeight * 2 - 1) * 4;
     root.style.perspectiveOrigin = `calc(50% + var(--u) * ${dx}) calc(50% + var(--u) * ${dy})`;

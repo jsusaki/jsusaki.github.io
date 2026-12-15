@@ -3,7 +3,6 @@ title = "Human Learning Optimization"
 date = 2019-03-30
 +++
 
-## Introduction
 In the 21st century, at the dawn of digital revolution we are living in the age of complexity. Where the dynamics of the complex systems are high dimensional, non-linear, partially observable and it's hard to describe and model the aspects of reality at the appropriate level of abstraction, and it's even harder to predict and anticipate the emergence and its outcome because of inherent uncertainty of the system. And yet, here we are, in the midst of information explosion and technological advancement. How can we manage the increasing complexity efficiently and be more powerful, thoughtful, resourceful and creative? 
 	
 One approach is to understand the complexity, and understand what makes you understand the complexity would be the first logical thing to do. This means understanding our brain that generates our mind. It's good to note that there are many things that we don't know about the brain and mind, but thanks to the advances in technology, now the researchers are able to do experiments that they couldn't do before. **The publiction rate of neuroscientific research paper are doubling every year. Which means that our scientific knowledge about the brain is expanding exponentially. And by reverse engineering how our brain and mind works enables us to leverage that knowledge in order to use it effectively.

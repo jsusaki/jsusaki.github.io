@@ -1,4 +1,6 @@
 {{ define "main" }}
 <div id="cubes" aria-hidden="true"><div class="scene"></div></div>
-{{ with site.Params.description }}<p class="tagline">{{ . }}</p>{{ end }}
+<div class="intro">{{ .Content }}</div>
+<h2 class="label">Recent</h2>
+{{ partial "entries.html" (first 5 (where site.RegularPages "Section" "in" site.MainSections)) }}
 {{ end }}

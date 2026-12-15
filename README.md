@@ -6,16 +6,18 @@ Personal site, built with [Hugo](https://gohugo.io) and its own small theme, `ab
 
 ```
 hugo.toml                          site config: title, menu, footer links
+content/_index.md                  home page intro text
 content/about.md                   About + contact (/contact/ redirects here)
+content/blog/_index.md             blog section; `view = "list"` shows a dated list
 content/blog/<slug>/index.md       one folder per post
 content/projects/<slug>/index.md   one folder per project
 static/                            files served as-is (favicons)
 themes/abstract/                   the theme, edit freely
   layouts/baseof.html              page shell
-  layouts/home.html                home: cube animation + tagline
-  layouts/list.html                section pages: cover grid
+  layouts/home.html                home: cube animation, intro, 5 most recent pages
+  layouts/list.html                section pages: cover grid, or a dated list
   layouts/single.html              posts/pages: title, date, tags, TOC, prev/next
-  layouts/_partials/               head, header, footer
+  layouts/_partials/               head, header, footer, date, entries (dated list)
   assets/css/main.css              all styling (one file)
   assets/js/cubes.js               home page cube animation (no libraries)
 ```
@@ -30,7 +32,7 @@ hugo server -D                           # preview at http://localhost:1313, dra
 Set `draft = false` (or delete the line) to publish, then commit and push.
 
 - **Cover image:** put `cover.png` (or `.jpg`/`.webp`) in the post folder; the grid picks it up automatically.
-- **Tags:** `tags = ["games", "ai"]` in the front matter; they link to `/tags/<tag>/`.
+- **Tags:** off for now. To turn them on, delete the `disableKinds` line in `hugo.toml` and add `tags = ["games", "ai"]` to posts.
 - **No TOC on a page:** `toc = false` in its front matter.
 
 ## Upgrading Hugo

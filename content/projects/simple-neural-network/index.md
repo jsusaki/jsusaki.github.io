@@ -3,7 +3,6 @@ title = "Simple Neural Network"
 date = 2019-04-25
 +++
 
-## Introduction
 This is a simple neural network to solve classic non-linear XOR (exclusive) problem.
 
 ## Problem
