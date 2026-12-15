@@ -52,7 +52,6 @@
   };
   const showMusic = () => {
     musicButton.setAttribute('aria-pressed', music);
-    musicButton.textContent = music ? 'Music on' : 'Music off';
   };
   if (musicButton) {
     showMusic();
@@ -73,7 +72,6 @@
   const showInvert = () => {
     const on = document.documentElement.classList.contains('invert');
     invertButton.setAttribute('aria-pressed', on);
-    invertButton.textContent = on ? 'Invert on' : 'Invert off';
   };
   if (invertButton) {
     showInvert();
@@ -93,7 +91,6 @@
   const showSfx = () => {
     if (!sfxButton) return;
     sfxButton.setAttribute('aria-pressed', sfx);
-    sfxButton.textContent = sfx ? 'Glitch sfx on' : 'Glitch sfx off';
   };
   showSfx();
   sfxButton?.addEventListener('click', () => {
