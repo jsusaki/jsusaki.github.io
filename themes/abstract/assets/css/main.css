@@ -34,7 +34,7 @@ main { flex: 1; width: min(100% - 3rem, var(--measure)); margin: 0 auto; }
 img { max-width: 100%; height: auto; }
 
 /* Data voice: small monospace capitals. */
-.site-title, .menu, .label, .meta, time, .site-footer, .prev-next small, .pagination, .toc, .readout {
+.site-title, .menu, .switches, .label, .meta, time, .site-footer, .prev-next small, .pagination, .toc, .readout {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: .14em;
@@ -67,14 +67,15 @@ a:is(:hover, :focus-visible) { color: var(--hi); outline: none; }
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: .5rem 1.5rem;
+  gap: .5rem 3rem;
   padding: 1.25rem 1.5rem;
   position: relative;
   z-index: 3;
 }
 .site-title { color: var(--hi); }
-.menu { display: flex; flex-wrap: wrap; gap: .25rem 2rem; color: var(--muted); }
+.menu { display: flex; flex-wrap: wrap; gap: .25rem 2rem; margin-left: auto; color: var(--muted); }
 .menu a[aria-current] { color: var(--hi); }
+@media (max-width: 40rem) { .menu { margin-left: 0; } } /* when the header wraps: everything aligned left */
 .site-footer { color: var(--muted); padding: 4rem 1.5rem 1.5rem; }
 
 /* Headings: one weight, size and light carry the hierarchy. */
@@ -208,7 +209,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 .tags > * { opacity: 0; transition: opacity .8s; }
 .stage.read .tags > * { opacity: 1; }
 
-/* Readout: step, entropy, the music and glitch sfx switches; below them one bar per piece. */
+/* Readout: step, entropy; below them one bar per piece. */
 .readout {
   position: absolute;
   left: max(1.5rem, calc(50% - var(--measure) / 2));
@@ -221,7 +222,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   color: var(--muted);
   white-space: pre;
 }
-.switches { margin-left: auto; display: flex; gap: 2.5rem; }
+.switches { display: flex; gap: 2rem; color: var(--muted); }
 .switches button {
   padding: 0;
   border: 0;

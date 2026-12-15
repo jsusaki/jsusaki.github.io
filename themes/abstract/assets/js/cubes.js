@@ -2,14 +2,14 @@
 //   black box  - a solid, opaque 3x3x3 block
 //   decompose  - taken apart layer by layer; pieces turn to outlines and
 //                the hidden centre piece (the core) appears
-//   white box  - every part laid out around the lit core, each labelled with
+//   white box  - every part laid out around the lit core; here and at the end of
+//                decompose each piece is labelled with
 //                its data (index and binary): what was hidden is now readable
 //   recompose  - rebuilt bottom-up as outlines; solid (a black box again)
 //                once the last piece lands
 // Each recompose adds entropy, which sets how hard the image glitches.
 // The readout shows the step, the entropy and one bar per piece (the bit row).
-// Sound is off until the visitor turns it on: then femto's glitch_synth plays
-// on a loop, and its hits trigger the glitches.
+// When the music is on (site.js), each hit in it tears the image.
 // Pure CSS 3D: JS sets each cube's target and delay, CSS transitions animate.
 // Click to go to the next step; hovering pauses the loop.
 (() => {
@@ -21,7 +21,6 @@
   const stepOut = stage.querySelector('.step');
   const entropyOut = stage.querySelector('.entropy');
   const bitRow = stage.querySelector('.bits');
-  const soundButton = stage.querySelector('.sound');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Grid coordinates of cube n in the block: column, layer (top first), depth.
@@ -89,42 +88,6 @@
   // Entropy: 0 on arrival, up to 1; each recompose adds a little.
   let entropy = 0;
   const age = () => { entropy = Math.min(1, entropy + 0.03 + Math.random() * 0.05); };
-
-  // Sound: the track (fetched only when switched on), looped. Its loudness is
-  // watched every frame; a sudden jump above the recent level is a hit, and
-  // each hit tears the image.
-  const sound = (() => {
-    let audio, meter, samples, level = 0, lastHit = 0;
-    const listen = now => {
-      if (audio.paused) return;
-      meter.getFloatTimeDomainData(samples);
-      const rms = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
-      if (rms > 0.04 && rms > level * 1.8 && now - lastHit > 120) { lastHit = now; glitch(); }
-      level = level * 0.9 + rms * 0.1; // the recent level
-      requestAnimationFrame(listen);
-    };
-    return {
-      toggle() {
-        if (!audio) {
-          audio = new Audio(soundButton.dataset.src);
-          audio.loop = true;
-          const ctx = new AudioContext();
-          meter = ctx.createAnalyser();
-          meter.fftSize = 1024;
-          samples = new Float32Array(meter.fftSize);
-          ctx.createMediaElementSource(audio).connect(meter).connect(ctx.destination);
-        }
-        if (audio.paused) { audio.play(); requestAnimationFrame(listen); return true; }
-        audio.pause();
-        return false;
-      },
-    };
-  })();
-  soundButton.addEventListener('click', () => {
-    const on = sound.toggle();
-    soundButton.setAttribute('aria-pressed', on);
-    soundButton.textContent = on ? 'Music on' : 'Music off';
-  });
 
   // Readout and phase.
   const MOVE = 1800; // ms; matches the #cubes .cube transition in main.css
@@ -244,6 +207,8 @@
     frame();
   };
 
+  document.addEventListener('music-hit', glitch);
+
   let step = 0, settle;
   const show = () => {
     const s = steps[step % steps.length];
@@ -262,7 +227,7 @@
     });
     // Once everything has landed: the black box closes, or the white box becomes readable.
     if (recompose) settle = setTimeout(() => { setPhase('blackbox'); glitch(); }, last + MOVE);
-    if (s.name === 'whitebox') settle = setTimeout(() => (moving() ? (armed = true) : showTags(true)), last + MOVE);
+    if (s.name !== 'blackbox') settle = setTimeout(() => (moving() ? (armed = true) : showTags(true)), last + MOVE);
   };
 
   // One cube = 1/9 of the band's shorter side, so every step fits on phones too.
