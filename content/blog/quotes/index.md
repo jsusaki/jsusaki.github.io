@@ -1,9 +1,6 @@
 +++
 title = "Quotes to Live by"
 date = 2019-04-01
-
-[cover]
-image = "cover.png"
 +++
 
 ## Ralph Waldo Emerson

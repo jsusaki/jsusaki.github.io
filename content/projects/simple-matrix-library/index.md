@@ -1,9 +1,6 @@
 +++
 title = "Simple Matrix Library"
 date = 2019-04-15
-
-[cover]
-image = "cover.png"
 +++
 
 ## Introduction

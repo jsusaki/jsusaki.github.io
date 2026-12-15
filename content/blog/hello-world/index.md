@@ -1,9 +1,6 @@
 +++
 title = "Hello 世界!"
 date = 2019-03-25
-
-[cover]
-image = "cover.png"
 +++
 
 ```C++

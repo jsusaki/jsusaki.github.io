@@ -1,9 +1,6 @@
 +++
 title = "Simple Neural Network"
 date = 2019-04-25
-
-[cover]
-image = "cover.png"
 +++
 
 ## Introduction

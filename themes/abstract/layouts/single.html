@@ -1,0 +1,19 @@
+{{ define "main" }}
+<article class="post">
+  <h1 class="page-title">{{ .Title }}</h1>
+  {{ if .Section }}
+  <p class="meta">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006. 1. 2" }}</time>
+    {{ range .GetTerms "tags" }} · <a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
+  </p>
+  {{ end }}
+  {{ if and .Fragments.Headings (ne .Params.toc false) }}<aside class="toc">{{ .TableOfContents }}</aside>{{ end }}
+  <div class="content">{{ .Content }}</div>
+</article>
+{{ if .Section }}
+<nav class="prev-next">
+  {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>Prev</small>{{ .Title }}</a>{{ else }}<span></span>{{ end }}
+  {{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>Next</small>{{ .Title }}</a>{{ end }}
+</nav>
+{{ end }}
+{{ end }}

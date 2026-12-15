@@ -1,0 +1,4 @@
+name = "Abstract"
+license = "MIT"
+description = "Black-and-white minimal theme with a CSS 3D cube background on the home page."
+min_version = "0.146.0"

@@ -1,9 +1,6 @@
 +++
 title = "Simple Chess Engine"
 date = 2019-03-25
-
-[cover]
-image = "cover.png"
 +++
 
 ## Introduction

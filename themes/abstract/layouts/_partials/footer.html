@@ -1,0 +1,4 @@
+<footer class="site-footer">
+  © {{ now.Year }} {{ site.Params.author | default site.Title }}
+  {{ range site.Params.links }} · <a href="{{ .url }}">{{ .name }}</a>{{ end }}
+</footer>

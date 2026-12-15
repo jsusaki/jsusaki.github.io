@@ -1,9 +1,6 @@
 +++
 title = "Human Learning Optimization"
 date = 2019-03-30
-
-[cover]
-image = "cover.png"
 +++
 
 ## Introduction
