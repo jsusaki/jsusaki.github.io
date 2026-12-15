@@ -34,7 +34,7 @@ main { flex: 1; width: min(100% - 3rem, var(--measure)); margin: 0 auto; }
 img { max-width: 100%; height: auto; }
 
 /* Data voice: small monospace capitals. */
-.site-title, .menu, .label, .meta, time, .site-footer, .prev-next small, .pagination, .toc, #cubes::after {
+.site-title, .menu, .label, .meta, time, .site-footer, .prev-next small, .pagination, .toc, .readout {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: .14em;
@@ -157,11 +157,15 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 .pagination { display: flex; gap: 2rem; list-style: none; padding: 0; color: var(--muted); }
 .pagination .active { color: var(--hi); }
 
-/* Home: the cube (see assets/js/cubes.js) in a full-width band that fades into shadow. */
-#cubes {
+/* Home: the cube (see assets/js/cubes.js) on a full-width stage that fades into shadow. */
+.stage {
   position: relative;
   height: 62vh;
   margin-inline: calc(50% - 50vw);
+}
+#cubes {
+  position: absolute;
+  inset: 0;
   perspective: calc(var(--u, 5vh) * 13);
   overflow: hidden;
   cursor: pointer;
@@ -174,15 +178,51 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   pointer-events: none;
   background: radial-gradient(ellipse 55% 60% at 50% 50%, transparent 45%, var(--bg) 100%);
 }
-#cubes::after { /* data readout: step and name */
-  content: attr(data-label);
+/* Data labels: hidden in the black box, readable once the white box is laid out. */
+.tags span {
   position: absolute;
-  z-index: 2;
+  left: 0;
+  top: 0;
+  font: 9px/1 var(--mono);
+  letter-spacing: .08em;
+  color: var(--muted);
+  white-space: pre;
+  opacity: 0;
+  transition: opacity .8s;
+}
+.stage.read .tags span { opacity: 1; }
+.stage.read .tags span:nth-child(14) { color: var(--hi); } /* the core */
+/* Readout: step, entropy, sound switch; below them one bar per piece. */
+.readout {
+  position: absolute;
   left: max(1.5rem, calc(50% - var(--measure) / 2));
+  right: max(1.5rem, calc(50% - var(--measure) / 2));
   bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .6rem 2.5rem;
   color: var(--muted);
   white-space: pre;
 }
+.sound {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.sound:is(:hover, :focus-visible), .sound[aria-pressed="true"] { color: var(--hi); outline: none; }
+.bits { flex-basis: 100%; display: flex; gap: 3px; height: 9px; }
+.bits i { width: 3px; background: var(--hi); }
+.stage:not([data-phase="blackbox"]) .bits i { background: none; box-shadow: inset 0 0 0 1px var(--muted); } /* open: outline */
+.stage:not([data-phase="blackbox"]) .bits i:nth-child(14) { background: var(--hi); box-shadow: none; } /* the core, lit */
+.bits i.move { opacity: .35; }
+.bits i.flip { visibility: hidden; }
 .intro { margin-top: 2rem; }
 #cubes .scene {
   position: absolute;
@@ -217,12 +257,12 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 #cubes i:nth-child(5) { background: #3a3a3a; }
 #cubes i:nth-child(6) { background: #0b0b0b; }
 /* White box (and on the way there and back): bare structure in hairlines; the core is the one light. */
-#cubes:is([data-phase="decompose"], [data-phase="whitebox"], [data-phase="recompose"]) .cube:not(.core) i {
+.stage:is([data-phase="decompose"], [data-phase="whitebox"], [data-phase="recompose"]) #cubes .cube:not(.core) i {
   background: transparent;
   border-color: rgb(255 255 255 / .55);
   backface-visibility: visible;
 }
-#cubes:is([data-phase="decompose"], [data-phase="whitebox"], [data-phase="recompose"]) .core i {
+.stage:is([data-phase="decompose"], [data-phase="whitebox"], [data-phase="recompose"]) #cubes .core i {
   background: var(--hi);
   border-color: var(--hi);
   box-shadow: 0 0 calc(var(--u) * .5) rgb(255 255 255 / .3);
@@ -231,8 +271,23 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 /* Glitch (driven by cubes.js): the rendered image is torn into horizontal bands
    shifted sideways by the #tear SVG filter, sometimes stretched. No easing:
    it cuts in and snaps back. */
-#cubes.tear { filter: url(#tear); transform: scaleX(var(--stretch, 1)); }
+.stage.tear { filter: url(#tear); transform: scaleX(var(--stretch, 1)); }
+
+/* Between pages: the new page cuts in torn, in shifted bands, for a sixth of a
+   second (browsers without cross-page view transitions just change page). */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: .16s; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: page-tear .16s steps(1, end) both; }
+@keyframes page-tear {
+  0%   { clip-path: inset(0 0 64% 0);   transform: translateX(1.2rem); }
+  25%  { clip-path: inset(22% 0 31% 0); transform: translateX(-.8rem); }
+  50%  { clip-path: inset(51% 0 0 0);   transform: translateX(.4rem) scaleX(1.03); }
+  75%  { clip-path: inset(0 0 12% 0);   transform: translateX(-.15rem); }
+  100% { clip-path: none; transform: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  @view-transition { navigation: none; }
 }

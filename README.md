@@ -19,7 +19,7 @@ themes/abstract/                   the theme, edit freely
   layouts/single.html              posts/pages: title, date, tags, TOC, prev/next
   layouts/_partials/               head, header, footer, date, entries (dated list)
   assets/css/main.css              all styling (one file)
-  assets/js/cubes.js               home cube: black box → decompose → white box → recompose, with glitch/entropy (no libraries)
+  assets/js/cubes.js               home cube: black box → decompose → white box → recompose; glitch strength follows entropy; data labels, bit row, opt-in sound (no libraries). Page titles decode; page changes tear (decode.js, main.css)
 ```
 
 ## Everyday use

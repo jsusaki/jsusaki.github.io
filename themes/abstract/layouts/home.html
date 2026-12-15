@@ -1,5 +1,17 @@
 {{ define "main" }}
-<div id="cubes" aria-hidden="true"><div class="scene"></div></div>
+{{/* The cube and its readout. cubes.js builds the pieces, the data labels and the bit row. */}}
+<div class="stage">
+  <div id="cubes" aria-hidden="true">
+    <div class="scene"></div>
+    <div class="tags"></div>
+  </div>
+  <div class="readout">
+    <span class="step" aria-hidden="true"></span>
+    <span class="entropy" aria-hidden="true"></span>
+    <button class="sound" type="button" aria-pressed="false">Sound off</button>
+    <span class="bits" aria-hidden="true"></span>
+  </div>
+</div>
 {{/* The glitch: shifts the rendered image sideways in hard-edged horizontal bands.
      cubes.js changes the band pattern (seed, band height) and shift (scale) every frame. */}}
 <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
