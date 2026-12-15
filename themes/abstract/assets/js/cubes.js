@@ -148,6 +148,7 @@
         }
       }
     }
+    for (const sl of slots) { sl.dx = sl.ax - sl.x; sl.dy = sl.ay - sl.y; } // line end, relative to its label
     tags.forEach((t, n) => {
       t.style.width = lw + 'px';
       t.style.textAlign = slots[n].align;
@@ -159,7 +160,8 @@
     cubes.forEach((c, n) => {
       // Piece -> 45° diagonal to the label's height -> horizontal into the label.
       // If 45° would overshoot, the diagonal steepens, leaving a short horizontal.
-      const p = centre(c, base), { ax, ay } = slots[n];
+      const p = centre(c, base), t = tags[n].getBoundingClientRect();
+      const ax = t.left - base.left + slots[n].dx, ay = t.top - base.top + slots[n].dy; // follows the label as it glides
       const sx = Math.sign(ax - p.x) || 1;
       let ex = p.x + sx * Math.abs(ay - p.y);
       if (sx * (ax - ex) < 12) ex = ax - sx * 12;
@@ -169,6 +171,10 @@
   };
   const showTags = on => {
     armed = false;
+    if (on && stage.classList.contains('read')) { // carried over: already in place
+      tags.forEach(t => { t.style.transition = ''; });
+      return;
+    }
     cancelAnimationFrame(follow);
     stage.classList.toggle('read', on);
     if (on) { layoutTags(); drawLines(); }
@@ -213,19 +219,36 @@
   const show = () => {
     const s = steps[step % steps.length];
     clearTimeout(settle);
-    showTags(false);
+    // From decompose to white box the labels stay up and travel with their pieces.
+    const carry = s.name === 'whitebox' && stage.classList.contains('read');
+    if (!carry) showTags(false);
     // Recompose keeps the outlines; the block turns solid once the last piece lands.
     const recompose = s.name === 'blackbox' && root.classList.contains('ready');
     if (recompose) age();
     setPhase(recompose ? 'recompose' : s.name);
-    let last = 0;
-    cubes.forEach((c, n) => {
+    const last = Math.max(...cubes.map((c, n) => s.delay(n)));
+    const to = cubes.map((c, n) => {
       const [x, y, z] = s.at(n);
-      last = Math.max(last, s.delay(n));
-      c.style.setProperty('--delay', s.delay(n) + 'ms'); // read only by the animating rule, so the first paint is instant
-      c.style.transform = `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${-y}), calc(var(--u) * ${z}))`;
+      return `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${-y}), calc(var(--u) * ${z}))`;
     });
-    // Once everything has landed: the black box closes, or the white box becomes readable.
+    if (carry) {
+      // Lay the labels out for where the pieces will land: jump the pieces there
+      // with transitions off, measure, jump back (all within one frame), then
+      // let pieces and labels move together.
+      const from = cubes.map(c => c.style.transform);
+      root.classList.remove('ready');
+      cubes.forEach((c, n) => { c.style.transform = to[n]; });
+      tags.forEach(t => { t.style.transition = `transform ${last + MOVE}ms cubic-bezier(.65, 0, .35, 1), opacity .8s`; });
+      layoutTags();
+      cubes.forEach((c, n) => { c.style.transform = from[n]; });
+      void root.offsetWidth;
+      root.classList.add('ready');
+    }
+    cubes.forEach((c, n) => {
+      c.style.setProperty('--delay', s.delay(n) + 'ms'); // read only by the animating rule, so the first paint is instant
+      c.style.transform = to[n];
+    });
+    // Once everything has landed: the black box closes, or the labels come up.
     if (recompose) settle = setTimeout(() => { setPhase('blackbox'); glitch(); }, last + MOVE);
     if (s.name !== 'blackbox') settle = setTimeout(() => (moving() ? (armed = true) : showTags(true)), last + MOVE);
   };
