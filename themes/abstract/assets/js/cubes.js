@@ -8,7 +8,8 @@
 //                once the last piece lands
 // Each recompose adds entropy, which sets how hard the image glitches.
 // The readout shows the step, the entropy and one bar per piece (the bit row).
-// Sound is off until the visitor turns it on.
+// Sound is off until the visitor turns it on: then femto's glitch_synth plays
+// on a loop, and its hits trigger the glitches.
 // Pure CSS 3D: JS sets each cube's target and delay, CSS transitions animate.
 // Click to go to the next step; hovering pauses the loop.
 (() => {
@@ -89,61 +90,33 @@
   let entropy = 0;
   const age = () => { entropy = Math.min(1, entropy + 0.03 + Math.random() * 0.05); };
 
-  // Sound (Web Audio, generated, no files): a low sine under the black box,
-  // a high pure tone while the core is exposed, clicks and noise on each glitch.
+  // Sound: the track (fetched only when switched on), looped. Its loudness is
+  // watched every frame; a sudden jump above the recent level is a hit, and
+  // each hit tears the image.
   const sound = (() => {
-    let ctx, out, low, high, hiss, on = false;
-    const level = (gain, value, seconds = 0.4) => gain.gain.setTargetAtTime(value, ctx.currentTime, seconds / 3);
-    const sine = (freq) => {
-      const osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.frequency.value = freq;
-      gain.gain.value = 0;
-      osc.connect(gain).connect(out);
-      osc.start();
-      return gain;
-    };
-    const start = () => {
-      ctx = new AudioContext();
-      out = ctx.createGain();
-      out.gain.value = 0.6;
-      out.connect(ctx.destination);
-      low = sine(110);
-      high = sine(1760);
-      hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); // one second of white noise
-      const data = hiss.getChannelData(0);
-      for (let s = 0; s < data.length; s++) data[s] = Math.random() * 2 - 1;
+    let audio, meter, samples, level = 0, lastHit = 0;
+    const listen = now => {
+      if (audio.paused) return;
+      meter.getFloatTimeDomainData(samples);
+      const rms = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
+      if (rms > 0.04 && rms > level * 1.8 && now - lastHit > 120) { lastHit = now; glitch(); }
+      level = level * 0.9 + rms * 0.1; // the recent level
+      requestAnimationFrame(listen);
     };
     return {
       toggle() {
-        if (!ctx) start();
-        on = !on;
-        on ? ctx.resume() : ctx.suspend();
-        this.phase(stage.dataset.phase);
-        return on;
-      },
-      phase(name) {
-        if (!on) return;
-        level(low, name === 'blackbox' ? 0.07 : 0.02);
-        level(high, name === 'whitebox' ? 0.02 : 0, name === 'whitebox' ? 1.5 : 0.3);
-      },
-      tear(ms) {
-        if (!on) return;
-        const t = ctx.currentTime;
-        const noise = ctx.createBufferSource(), band = ctx.createBiquadFilter(), gain = ctx.createGain();
-        noise.buffer = hiss;
-        band.type = 'highpass';
-        band.frequency.value = 1500 + Math.random() * 6000;
-        gain.gain.value = 0.03 + entropy * 0.2;
-        noise.connect(band).connect(gain).connect(out);
-        noise.start(t, Math.random() * 0.8, ms / 1000);
-        const click = ctx.createOscillator(), clickGain = ctx.createGain();
-        click.type = 'square';
-        click.frequency.value = 2000 + Math.random() * 6000;
-        clickGain.gain.setValueAtTime(0.04, t);
-        clickGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
-        click.connect(clickGain).connect(out);
-        click.start(t);
-        click.stop(t + 0.015);
+        if (!audio) {
+          audio = new Audio(soundButton.dataset.src);
+          audio.loop = true;
+          const ctx = new AudioContext();
+          meter = ctx.createAnalyser();
+          meter.fftSize = 1024;
+          samples = new Float32Array(meter.fftSize);
+          ctx.createMediaElementSource(audio).connect(meter).connect(ctx.destination);
+        }
+        if (audio.paused) { audio.play(); requestAnimationFrame(listen); return true; }
+        audio.pause();
+        return false;
       },
     };
   })();
@@ -162,7 +135,7 @@
     stepOut.textContent = f(NAMES[stage.dataset.phase]);
     entropyOut.textContent = f(`entropy ${entropy.toFixed(3)}`);
   };
-  const setPhase = name => { stage.dataset.phase = name; write(); sound.phase(name); };
+  const setPhase = name => { stage.dataset.phase = name; write(); };
 
   // Data labels: set out clear of the ring, each joined to its piece by a line.
   // Wide stage: two columns beside the ring, each sorted top to bottom.
@@ -256,7 +229,6 @@
       write(true);
       bits.forEach(b => b.classList.toggle('flip', Math.random() < 0.2 + entropy * 0.4));
       stage.classList.add('tear');
-      sound.tear(ms);
       mend = --frames > 0
         ? setTimeout(frame, ms)
         : setTimeout(() => {
