@@ -104,7 +104,7 @@
   const setPhase = name => { stage.dataset.phase = name; write(); };
 
   // Data labels: set out clear of the ring, each joined to its piece by a line.
-  // Wide stage: two columns beside the ring, each sorted top to bottom.
+  // Wide stage: columns beside the ring (two staggered per side if there is room), sorted top to bottom.
   // Narrow stage: rows above it (the room below is taken by the readout), sorted left to right.
   // The labels stay put while the ring turns; the lines follow the pieces.
   const GAP = 40, PAD = 12;
@@ -128,9 +128,14 @@
         const ns = all.filter(n => (pts[n].x < cx) === left).sort((a, b) => pts[a].y - pts[b].y);
         const step = Math.min(lh * 3, (H - PAD - lh) / Math.max(1, ns.length - 1)); // generous, if the stage allows
         const y0 = Math.max(PAD, Math.min(cy - step * (ns.length - 1) / 2, H - step * (ns.length - 1)) - lh / 2);
-        const x = left ? box.l - GAP - lw : box.r + GAP;
+        // Two staggered columns where the side has room: neighbours alternate
+        // inner/outer, and an outer label's line passes between two inner labels.
+        const room = left ? box.l - GAP - PAD : W - PAD - box.r - GAP;
+        const zig = room >= 2 * lw + GAP;
         ns.forEach((n, m) => {
           const y = y0 + m * step;
+          const out = zig && m % 2 ? lw + GAP : 0;
+          const x = left ? box.l - GAP - lw - out : box.r + GAP + out;
           slots[n] = { x, y, align: left ? 'right' : 'left', ax: left ? x + lw + 4 : x - 4, ay: y + lh / 2 };
         });
       }
