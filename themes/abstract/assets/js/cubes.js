@@ -1,9 +1,9 @@
-// Home page animation: learning by reverse engineering, in four steps.
+// Home page animation: learning by reverse engineering, in three steps.
 //   whole      - a solid 3x3x3 block
 //   analysis   - taken apart layer by layer; pieces turn to outlines and
 //                the hidden centre piece (the core) appears
 //   inspection - the parts laid out in rings around the lit core
-//   synthesis  - rebuilt into something new (a staircase), then whole again
+// then it is rebuilt, whole again.
 // Pure CSS 3D: JS sets each cube's target and delay, CSS transitions animate.
 // Click to go to the next step; hovering pauses the loop.
 (() => {
@@ -38,18 +38,11 @@
   }
   const ring = n => n === CORE ? [0, 0, 0] : rings[n < CORE ? n : n - 1];
 
-  // Synthesis: a staircase of three steps (2, 3 and 4 high), three deep.
-  const stairs = [];
-  [2, 3, 4].forEach((h, x) => {
-    for (let z = 0; z < 3; z++) for (let y = 0; y < h; y++) stairs.push([x - 1, y - 1.5, 1 - z]);
-  });
-
   // Each step: where cube n goes ([x, y, z] in cube sizes, y up) and when (ms).
   const steps = [
     { name: 'whole', at: n => [1 - i(n), 1 - j(n), 1 - k(n)], delay: n => j(n) * 200 + i(n) * 40 },
     { name: 'analysis', at: n => [(1 - i(n)) * 2.2, (1 - j(n)) * 2.2, (1 - k(n)) * 2.2], delay: n => j(n) * 400 + (k(n) * 3 + i(n)) * 30 },
     { name: 'inspection', at: ring, delay: n => n * 35 },
-    { name: 'synthesis', at: n => stairs[n], delay: n => (stairs[n][1] + 1.5) * 250 + n * 10 },
   ];
 
   let step = 0;
