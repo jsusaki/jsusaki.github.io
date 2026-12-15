@@ -3,7 +3,7 @@
 //   analysis   - taken apart layer by layer; pieces turn to outlines and
 //                the hidden centre piece (the core) appears
 //   inspection - the parts laid out in rings around the lit core
-// then it is rebuilt, whole again.
+// then it is rebuilt bottom-up as outlines, turning solid when the last piece lands.
 // Pure CSS 3D: JS sets each cube's target and delay, CSS transitions animate.
 // Click to go to the next step; hovering pauses the loop.
 (() => {
@@ -40,20 +40,27 @@
 
   // Each step: where cube n goes ([x, y, z] in cube sizes, y up) and when (ms).
   const steps = [
-    { name: 'whole', at: n => [1 - i(n), 1 - j(n), 1 - k(n)], delay: n => j(n) * 200 + i(n) * 40 },
+    { name: 'whole', at: n => [1 - i(n), 1 - j(n), 1 - k(n)], delay: n => (2 - j(n)) * 300 + (k(n) * 3 + i(n)) * 25 },
     { name: 'analysis', at: n => [(1 - i(n)) * 2.2, (1 - j(n)) * 2.2, (1 - k(n)) * 2.2], delay: n => j(n) * 400 + (k(n) * 3 + i(n)) * 30 },
     { name: 'inspection', at: ring, delay: n => n * 35 },
   ];
 
-  let step = 0;
+  const MOVE = 1200; // ms; matches the #cubes .cube transition in main.css
+  let step = 0, settle;
   const show = () => {
     const s = steps[step % steps.length];
-    root.dataset.phase = s.name;
+    clearTimeout(settle);
+    // Rebuilding keeps the outlines; the block turns solid once the last piece lands.
+    const rebuilding = s.name === 'whole' && root.classList.contains('ready');
+    root.dataset.phase = rebuilding ? 'rebuilding' : s.name;
+    let last = 0;
     cubes.forEach((c, n) => {
       const [x, y, z] = s.at(n);
+      last = Math.max(last, s.delay(n));
       c.style.transitionDelay = s.delay(n) + 'ms';
       c.style.transform = `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${-y}), calc(var(--u) * ${z}))`;
     });
+    if (rebuilding) settle = setTimeout(() => { root.dataset.phase = 'whole'; }, last + MOVE);
   };
 
   // One cube = 1/9 of the band's shorter side, so every step fits on phones too.
