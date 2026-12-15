@@ -111,23 +111,25 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 .chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .ld, .m, .mb, .mf, .mh, .mi, .il, .mo) { color: #9a9a9a; }
 .chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf) { color: var(--muted); font-style: italic; }
 
-/* Table of contents: pinned left on wide screens, hidden otherwise. */
+/* Table of contents: on wide screens, pinned just left of the text column,
+   entries aligned against the text like margin notes; hidden otherwise. */
 .toc { display: none; }
 @media (min-width: 1300px) {
   .toc {
     display: block;
     position: fixed;
-    left: 1.5rem;
+    right: calc(50% + var(--measure) / 2 + 3rem);
     top: 30vh;
-    width: calc((100vw - var(--measure)) / 2 - 3rem);
+    width: min(16rem, 50% - var(--measure) / 2 - 4.5rem);
     max-height: 60vh;
     overflow-y: auto;
     scrollbar-width: none;
     color: var(--muted);
     line-height: 2;
+    text-align: right;
   }
-  .toc ul { list-style: none; padding-left: 1.25em; margin: 0; }
-  .toc > nav > ul { padding-left: 0; }
+  .toc ul { list-style: none; padding: 0 1.25em 0 0; margin: 0; }
+  .toc > nav > ul { padding-right: 0; }
 }
 
 /* Project grid: covers sit in shadow, in greyscale, and surface when pointed at. */
