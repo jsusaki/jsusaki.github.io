@@ -67,6 +67,23 @@
     addEventListener('pageshow', e => { if (e.persisted && music) startMusic(); }); // back/forward restore
   }
 
+  // Invert: the page as its negative (main.css). Applied before first paint by
+  // the inline script in head.html; the choice is kept in this browser.
+  const invertButton = document.querySelector('.invert-switch');
+  const showInvert = () => {
+    const on = document.documentElement.classList.contains('invert');
+    invertButton.setAttribute('aria-pressed', on);
+    invertButton.textContent = on ? 'Invert on' : 'Invert off';
+  };
+  if (invertButton) {
+    showInvert();
+    invertButton.addEventListener('click', () => {
+      const on = document.documentElement.classList.toggle('invert');
+      localStorage.setItem('invert', on ? 'on' : 'off');
+      showInvert();
+    });
+  }
+
   // Glitch sfx: a tenth of a second of white noise, cut hard, for each click on
   // a link or the cube. A plain click on a link waits for the noise to play
   // (120 ms) before leaving the page. On unless switched off (the header's

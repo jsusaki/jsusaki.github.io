@@ -5,9 +5,10 @@
     <a href="{{ .URL | relURL }}"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a>
     {{ end }}
   </nav>
-  {{/* Sound switches (site.js): their state carries from page to page. */}}
+  {{/* Switches (site.js): music, glitch sfx, invert. Their state carries from page to page. */}}
   <div class="switches">
     <button class="music" type="button" aria-pressed="false" data-src="{{ "audio/glitch_synth_master.mp3" | relURL }}">Music off</button>
     <button class="sfx" type="button" aria-pressed="true">Glitch sfx on</button>
+    <button class="invert-switch" type="button" aria-pressed="false">Invert off</button>
   </div>
 </header>

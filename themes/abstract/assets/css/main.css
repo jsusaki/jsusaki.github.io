@@ -17,6 +17,12 @@
 
 * { box-sizing: border-box; }
 
+/* Invert (the header switch): the whole page as its negative. The filter sits
+   on body, which therefore paints its own background (html has one too). */
+html { background: var(--bg); }
+.invert { color-scheme: light; }
+.invert body { filter: invert(1); min-height: 100vh; }
+
 body {
   margin: 0;
   background: var(--bg);
