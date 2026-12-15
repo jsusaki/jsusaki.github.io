@@ -1,38 +1,35 @@
 +++
 title = "Simple Matrix Library"
 date = 2019-04-15
+summary = "A small matrix class for numerical optimization and 2D/3D work."
+repo = "https://github.com/jsusaki/smatrix"
 +++
 
-This is a simple matrix library for numerical optimizations, 2D and 3D applications.
-It only supports floating point number for now.
+A simple matrix library for numerical optimization and 2D and 3D applications. It supports floating-point numbers only for now.
 
 ## Features
-- Light-Weight
+
+- Lightweight
 - Efficient
 - Flexible
 - Extensible
 
-## Architecture
-- Matrix class
+## Design
 
-## Components
-- Matrix Addition
-- Matrix Subtraction
-- Matrix Multiplication
-    - Element-Wise Multiplication (Hadamard Product)
-    - Matrix-Vector
-    - Matrix-Matrix
-- Matrix Division
+A single `Matrix` class with these operations:
+
+- Addition and subtraction
+- Multiplication: element-wise (Hadamard product), matrix-vector and matrix-matrix
+- Division
 - Transpose
 - Inverse
 - Identity
 - Trace
 
-## Future Update
-Transform into template class to support multiple data formats.
+## Next steps
 
-## Download
-[Simple Matrix Library](https://github.com/jsusaki/smatrix)
+- Turn `Matrix` into a template class to support more number types.
 
 ## Resources
-[Matrix Wikipedia](https://en.wikipedia.org/wiki/Matrix_(mathematics))
+
+- [Matrix (Wikipedia)](https://en.wikipedia.org/wiki/Matrix_(mathematics))

@@ -1,6 +1,7 @@
 +++
 title = "Human Learning Optimization"
 date = 2019-03-30
+draft = true # unfinished: empty sections and outline notes
 +++
 
 In the 21st century, at the dawn of digital revolution we are living in the age of complexity. Where the dynamics of the complex systems are high dimensional, non-linear, partially observable and it's hard to describe and model the aspects of reality at the appropriate level of abstraction, and it's even harder to predict and anticipate the emergence and its outcome because of inherent uncertainty of the system. And yet, here we are, in the midst of information explosion and technological advancement. How can we manage the increasing complexity efficiently and be more powerful, thoughtful, resourceful and creative? 

@@ -12,6 +12,7 @@
     <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy">
     {{ end }}{{ end }}
     <strong>{{ .Title }}</strong>
+    {{ with .RawSummary }}<span class="summary">{{ . | plainify }}</span>{{ end }}
     {{ partial "date.html" . }}
   </a>
   {{ end }}

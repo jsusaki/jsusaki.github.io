@@ -4,6 +4,7 @@
   {{ if .Section }}
   <p class="meta">
     {{ partial "date.html" . }}
+    {{ with .Params.repo }} · <a href="{{ . }}">Source</a>{{ end }}
     {{ range .GetTerms "tags" }} · <a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
   </p>
   {{ end }}

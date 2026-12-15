@@ -25,12 +25,14 @@ themes/abstract/                   the theme, edit freely
 ## Everyday use
 
 ```powershell
-hugo new content blog/my-post/index.md   # new post (starts as draft)
+hugo new content blog/my-post/index.md        # new post (starts as draft)
+hugo new content projects/my-project/index.md  # new project, with the standard sections
 hugo server -D                           # preview at http://localhost:1313, drafts included
 ```
 
 Set `draft = false` (or delete the line) to publish, then commit and push.
 
+- **Projects** share one layout: `summary` and `repo` in the front matter, then Problem (optional), Features, Design, Next steps, Resources. `archetypes/projects.md` sets it up.
 - **Cover image:** put `cover.png` (or `.jpg`/`.webp`) in the post folder; the grid picks it up automatically.
 - **Tags:** off for now. To turn them on, delete the `disableKinds` line in `hugo.toml` and add `tags = ["games", "ai"]` to posts.
 - **No TOC on a page:** `toc = false` in its front matter.

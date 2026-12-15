@@ -124,6 +124,7 @@ pre { overflow-x: auto; padding: 1em; border: 1px solid #333; }
 }
 .card:is(:hover, :focus-visible) img { opacity: .75; }
 .card strong { font-weight: normal; margin-left: -.2em; }
+.card .summary { font-size: .9em; }
 .card time { font-size: .8em; color: var(--muted); }
 
 /* Dated lists (blog, home). */

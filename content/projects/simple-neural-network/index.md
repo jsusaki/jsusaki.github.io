@@ -1,76 +1,51 @@
 +++
 title = "Simple Neural Network"
 date = 2019-04-25
+summary = "A minimal neural network that learns XOR."
+repo = "https://github.com/jsusaki/snn"
 +++
 
-This is a simple neural network to solve classic non-linear XOR (exclusive) problem.
+A simple neural network that solves the classic non-linear XOR (exclusive or) problem, using the smallest architecture that can.
 
 ## Problem
-XOR problem is a classic non-linear classification problem where you take 2 binary inputs and output either 0 or 1 depending on the combination of input.
-Here, we want to output the correct classification of XOR where:
 
-| Input 1| Input 2 | Output |
+XOR is a classic non-linear classification problem: take two binary inputs and output 0 or 1 depending on their combination. No single straight line separates the classes, so a linear model can't learn it; a neural network, a universal non-linear function approximator, can.
+
+| Input 1 | Input 2 | Output |
 |:-:|:-:|:-:|
 | 0 | 0 | 0 |
 | 0 | 1 | 1 |
 | 1 | 0 | 1 |
 | 1 | 1 | 0 |
 
-### Input Matrix X
-| Input 1| Input 2 |
-|:-:|:-:|
-| 0 | 0 |
-| 0 | 1 |
-| 1 | 0 |
-| 1 | 1 |
+The network trains on the input matrix **X** (the first two columns) against the output vector **y** (the last column).
 
-### Output Matrix y
-| Output |
-|:-:|
-| 0 |
-| 1 |
-| 1 |
-| 0 |
+## Design
 
-## Solution
-To solve XOR classification problem, we will use the neural network algorithm which is universal non-linear function approximator to correctly classify the XOR output.
-We will implement the simplest architecture to solve this problem.
+Three layers:
 
-## Architecture
-### Input Layer
-2 input neurons
+- Input layer: 2 neurons
+- Hidden layer: 2 neurons
+- Output layer: 1 neuron
 
-### Hidden Layer
-2 hidden neurons
-
-### Output Layer
-1 output neuron
-
-## Components
 ### Feedforward
-#### Activation Function
-- Sigmoid Function s(x) = 1 / 1 + e^-x
 
-#### Loss Function
-- Squared Error E = truth - prediction
+- Activation: sigmoid, `s(x) = 1 / (1 + e^-x)`
+- Error: `E = truth − prediction`
 
 ### Backpropagation
-#### Optimization Algorithm
-- Gradient Descent W += Delta
 
-## Future Update
-- Create a tutorial explaining underlying mathematical concepts, algorithms and code.
-- Design and implement OOP neural network.
-- Design Neural Network to solve Image Classification Problem
+- Optimization: gradient descent, `W += Δ`
 
-## Download
-[Simple Neural Network](https://github.com/jsusaki/snn)
+## Next steps
+
+- Write a tutorial explaining the underlying maths, algorithms and code.
+- Redesign the network as object-oriented code.
+- Build a network for image classification.
 
 ## Resources
-[Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com/)
 
-[A Neural Network in 11 lines of Python](http://iamtrask.github.io/2015/07/12/basic-python-network/)
-
-[Hacker's guide to Neural Networks](http://karpathy.github.io/neuralnets/)
-
-[Deep Learning Book](https://www.deeplearningbook.org/)
+- [Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com/)
+- [A Neural Network in 11 lines of Python](http://iamtrask.github.io/2015/07/12/basic-python-network/)
+- [Hacker's guide to Neural Networks](http://karpathy.github.io/neuralnets/)
+- [Deep Learning Book](https://www.deeplearningbook.org/)

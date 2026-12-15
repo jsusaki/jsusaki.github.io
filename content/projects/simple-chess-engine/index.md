@@ -1,60 +1,58 @@
 +++
 title = "Simple Chess Engine"
 date = 2019-03-25
+summary = "A terminal chess program with a minimax and alpha-beta search."
+repo = "https://github.com/jsusaki/schess"
 +++
 
-This is a simple implementation of a chess program with minimax algorithm and alpha-beta pruning.
-
-Namely, chess engine at its core.
+A simple chess program built around minimax search with alpha-beta pruning: a chess engine at its core, played in the terminal.
 
 ## Features
-- Complete Chess Game
-- ASCII Interface
-- Evaluation Function
-- Artificial Intelligence
-    - Minimax Algorithm
-    - Alpha-beta Pruning
 
-## Architecture
-- Board Representation
-- Move Generation
-- Move Search
-- Move Evaluation
+- Complete chess game
+- ASCII interface
+- Evaluation function
+- AI opponent: minimax search with alpha-beta pruning
 
-## Components
-### Board Representation
-- Board class
-- Piece class
-- Square class
-- Move class
-- Move List class
+## Design
 
-### Move Generation Function
-Board class routine
-- GenerateMoves(MoveList &moves)
+The engine has four parts: board representation, move generation, move search and move evaluation.
 
-### Move Search Function
-AI class routine Alpha-beta Pruning
-- FindBestMove()
-- Search(int alpha, int beta, int level)
+### Board representation
 
-### Move Evaluation Function
-#### Materiality
-- Pawn    1
-- Knight  3
-- Bishop  3
-- Rook    5
-- Queen   9
-- King    999
+`Board`, `Piece`, `Square`, `Move` and `MoveList` classes.
 
-Material Balance = Number of Pieces * Piece Value
-Mobility = Sum of Legal Moves
-    
-#### Evaluation Function
-Utility = (Own Mobility - Opponent Mobility) + Material Balance * 100
+### Move generation
 
-## Download
-[Simple Chess Engine](https://github.com/jsusaki/schess)
+`Board::GenerateMoves(MoveList &moves)` lists every legal move in a position.
+
+### Move search
+
+The `AI` class runs alpha-beta search:
+
+- `FindBestMove()`
+- `Search(int alpha, int beta, int level)`
+
+### Move evaluation
+
+Each piece has a material value:
+
+| Piece | Value |
+|:-|-:|
+| Pawn | 1 |
+| Knight | 3 |
+| Bishop | 3 |
+| Rook | 5 |
+| Queen | 9 |
+| King | 999 |
+
+```
+Material balance = Σ (number of pieces × piece value)
+Mobility         = number of legal moves
+Utility          = (own mobility − opponent mobility)
+                 + material balance × 100
+```
 
 ## Resources
-[Chess Programming Wiki](https://www.chessprogramming.org/)
+
+- [Chess Programming Wiki](https://www.chessprogramming.org/)
