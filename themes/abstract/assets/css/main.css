@@ -148,28 +148,60 @@ pre { overflow-x: auto; padding: 1em; border: 1px solid #333; }
 .pagination .active { text-decoration: underline; }
 .pagination .disabled { color: var(--muted); }
 
-/* Home: cube animation in a full-width band above the intro. */
+/* Home: the cube animation (see assets/js/cubes.js), in a full-width band. */
 #cubes {
   position: relative;
   height: 60vh;
   margin-inline: calc(50% - 50vw);
   perspective: calc(var(--u, 5vh) * 13);
-  perspective-origin: calc(50% + var(--u, 5vh) * 2) calc(50% - var(--u, 5vh) * 2); /* start at an angle so it reads as 3D */
   transition: perspective-origin 1s ease-out;
   overflow: hidden;
+  cursor: pointer;
 }
 .intro { font-size: 1.15em; margin-top: 2rem; }
-#cubes .scene { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+#cubes .scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  transform: rotateX(-25deg) rotateY(-35deg);
+  animation: spin 60s linear infinite; /* slow turn so the block reads as an object */
+}
+@keyframes spin {
+  from { transform: rotateX(-25deg) rotateY(0); }
+  to { transform: rotateX(-25deg) rotateY(360deg); }
+}
 #cubes .cube {
   position: absolute;
   width: var(--u);
   height: var(--u);
   margin: calc(var(--u) / -2);
   transform-style: preserve-3d;
-  transition: transform 1s cubic-bezier(.87, 0, .13, 1);
 }
-#cubes i { position: absolute; inset: 0; background: rgb(255 255 255 / .9); backface-visibility: hidden; }
+#cubes.ready .cube { transition: transform 1.2s cubic-bezier(.65, 0, .35, 1); }
+/* Solid faces, shaded as if lit from above: front/back, sides, top, bottom. */
+#cubes i {
+  position: absolute;
+  inset: 0;
+  background: #cfcfcf;
+  border: 1px solid transparent;
+  backface-visibility: hidden;
+  transition: background-color .8s, border-color .8s, box-shadow .8s;
+}
+#cubes i:nth-child(3), #cubes i:nth-child(4) { background: #9a9a9a; }
+#cubes i:nth-child(5) { background: #fff; }
+#cubes i:nth-child(6) { background: #5a5a5a; }
+/* Taken apart: the pieces become outlines and the core lights up. */
+#cubes:is([data-phase="analysis"], [data-phase="inspection"]) .cube:not(.core) i {
+  background: transparent;
+  border-color: rgb(255 255 255 / .75);
+  backface-visibility: visible;
+}
+#cubes:is([data-phase="analysis"], [data-phase="inspection"]) .core i {
+  background: #fff;
+  box-shadow: 0 0 calc(var(--u) * .6) rgb(255 255 255 / .8);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }

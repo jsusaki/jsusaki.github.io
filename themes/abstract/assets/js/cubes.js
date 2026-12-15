@@ -1,15 +1,22 @@
-// Home page background: 27 cubes cycle through formations every 5 s; the
-// viewpoint drifts with the mouse. Pure CSS 3D: JS only sets transforms,
-// the CSS transitions do the animation.
+// Home page animation: learning by reverse engineering, in four steps.
+//   whole      - a solid 3x3x3 block
+//   analysis   - taken apart layer by layer; pieces turn to outlines and
+//                the hidden centre piece (the core) appears
+//   inspection - the parts laid out in rings around the lit core
+//   synthesis  - rebuilt into something new (a staircase), then whole again
+// Pure CSS 3D: JS sets each cube's target and delay, CSS transitions animate.
+// Click to go to the next step; hovering pauses the loop.
 (() => {
   const root = document.getElementById('cubes');
   if (!root) return;
   const scene = root.firstElementChild;
-  const faces = ['rotateY(0)', 'rotateY(90deg)', 'rotateY(180deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
+  // front, back, right, left, top, bottom (the CSS shades them in this order)
+  const faces = ['rotateY(0)', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
+  const CORE = 13; // the centre of the 3x3x3 block
   const cubes = [];
   for (let n = 0; n < 27; n++) {
     const cube = document.createElement('div');
-    cube.className = 'cube';
+    cube.className = n === CORE ? 'cube core' : 'cube';
     for (const f of faces) {
       const face = document.createElement('i');
       face.style.transform = f + ' translateZ(calc(var(--u) / 2))';
@@ -19,30 +26,65 @@
     cubes.push(cube);
   }
 
-  // Formations: n -> [x, y, z, rotateY]; units are cube sizes, y points up.
+  // Grid coordinates of cube n in the block: column, layer (top first), depth.
   const i = n => n % 3, j = n => (n / 9) | 0, k = n => ((n / 3) | 0) % 3;
-  const block = n => [1 - i(n), 1 - j(n), 1 - k(n), 90];
-  const spread = n => [2 - 2 * i(n), 2 - 2 * j(n), 1 - 2 * k(n), 90];
-  const scatter = () => [0, 0, 0].map(() => Math.random() * 10 - 5).concat(0);
 
-  const place = f => cubes.forEach((c, n) => {
-    const [x, y, z, r] = f(n);
-    c.style.transform = `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${-y}), calc(var(--u) * ${z})) rotateY(${r}deg)`;
+  // Inspection: the 26 outer pieces on two rings around the core.
+  const rings = [];
+  for (let m = 0; m < 26; m++) {
+    const [count, radius, offset] = m < 16 ? [16, 3.6, 0] : [10, 2.2, 0.5];
+    const a = ((m < 16 ? m : m - 16) + offset) / count * 2 * Math.PI;
+    rings.push([radius * Math.cos(a), 0, radius * Math.sin(a)]);
+  }
+  const ring = n => n === CORE ? [0, 0, 0] : rings[n < CORE ? n : n - 1];
+
+  // Synthesis: a staircase of three steps (2, 3 and 4 high), three deep.
+  const stairs = [];
+  [2, 3, 4].forEach((h, x) => {
+    for (let z = 0; z < 3; z++) for (let y = 0; y < h; y++) stairs.push([x - 1, y - 1.5, 1 - z]);
   });
 
-  // One cube = 1/9 of the band's shorter side, so every formation fits on phones too.
+  // Each step: where cube n goes ([x, y, z] in cube sizes, y up) and when (ms).
+  const steps = [
+    { name: 'whole', at: n => [1 - i(n), 1 - j(n), 1 - k(n)], delay: n => j(n) * 200 + i(n) * 40 },
+    { name: 'analysis', at: n => [(1 - i(n)) * 2.2, (1 - j(n)) * 2.2, (1 - k(n)) * 2.2], delay: n => j(n) * 400 + (k(n) * 3 + i(n)) * 30 },
+    { name: 'inspection', at: ring, delay: n => n * 35 },
+    { name: 'synthesis', at: n => stairs[n], delay: n => (stairs[n][1] + 1.5) * 250 + n * 10 },
+  ];
+
+  let step = 0;
+  const show = () => {
+    const s = steps[step % steps.length];
+    root.dataset.phase = s.name;
+    cubes.forEach((c, n) => {
+      const [x, y, z] = s.at(n);
+      c.style.transitionDelay = s.delay(n) + 'ms';
+      c.style.transform = `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${-y}), calc(var(--u) * ${z}))`;
+    });
+  };
+
+  // One cube = 1/9 of the band's shorter side, so every step fits on phones too.
   const resize = () => root.style.setProperty('--u', Math.min(root.clientHeight, root.clientWidth) / 9 + 'px');
   resize();
   addEventListener('resize', resize);
-  place(block);
+  show();
 
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cycle = [spread, scatter, spread, block];
-  let step = 0;
-  const tick = () => place(cycle[step++ % cycle.length]);
-  setTimeout(() => { tick(); setInterval(tick, 5000); }, 1200);
+  let timer = null;
+  // Transitions switch on at the first move, so the page always opens on the still block.
+  const next = () => { root.classList.add('ready'); step++; show(); };
+  const pause = () => { clearTimeout(timer); timer = null; };
+  const play = (wait = 5000) => {
+    pause();
+    timer = setTimeout(function tick() { next(); timer = setTimeout(tick, 5000); }, wait);
+  };
+  root.addEventListener('click', () => { next(); if (timer) play(); });
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // still block; clicks still step
+  root.addEventListener('mouseenter', pause);
+  root.addEventListener('mouseleave', () => play());
+  play(2500);
   addEventListener('mousemove', e => {
-    const dx = (e.clientX / innerWidth * 2 - 1) * 4, dy = (e.clientY / innerHeight * 2 - 1) * 4;
+    const dx = (e.clientX / innerWidth * 2 - 1) * 2, dy = (e.clientY / innerHeight * 2 - 1) * 2;
     root.style.perspectiveOrigin = `calc(50% + var(--u) * ${dx}) calc(50% + var(--u) * ${dy})`;
   });
 })();

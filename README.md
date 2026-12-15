@@ -19,7 +19,7 @@ themes/abstract/                   the theme, edit freely
   layouts/single.html              posts/pages: title, date, tags, TOC, prev/next
   layouts/_partials/               head, header, footer, date, entries (dated list)
   assets/css/main.css              all styling (one file)
-  assets/js/cubes.js               home page cube animation (no libraries)
+  assets/js/cubes.js               home cube: whole → analysis → inspection → synthesis (no libraries)
 ```
 
 ## Everyday use
