@@ -204,7 +204,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   transform-style: preserve-3d;
 }
 #cubes.ready .cube { transition: transform 1.8s cubic-bezier(.65, 0, .35, 1) var(--delay, 0s); } /* keep in step with MOVE in cubes.js */
-/* Whole: faces in shadow, lit faintly from above, edges drawn as hairlines. */
+/* Black box: faces in shadow, lit faintly from above, edges drawn as hairlines. */
 #cubes i {
   position: absolute;
   inset: 0;
@@ -216,16 +216,29 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 #cubes i:nth-child(3), #cubes i:nth-child(4) { background: #161616; }
 #cubes i:nth-child(5) { background: #3a3a3a; }
 #cubes i:nth-child(6) { background: #0b0b0b; }
-/* Taken apart (and while rebuilding): bare structure in hairlines; the core is the one light. */
-#cubes:is([data-phase="analysis"], [data-phase="inspection"], [data-phase="rebuilding"]) .cube:not(.core) i {
+/* White box (and on the way there and back): bare structure in hairlines; the core is the one light. */
+#cubes:is([data-phase="decompose"], [data-phase="whitebox"], [data-phase="recompose"]) .cube:not(.core) i {
   background: transparent;
   border-color: rgb(255 255 255 / .55);
   backface-visibility: visible;
 }
-#cubes:is([data-phase="analysis"], [data-phase="inspection"], [data-phase="rebuilding"]) .core i {
+#cubes:is([data-phase="decompose"], [data-phase="whitebox"], [data-phase="recompose"]) .core i {
   background: var(--hi);
   border-color: var(--hi);
   box-shadow: 0 0 calc(var(--u) * .5) rgb(255 255 255 / .3);
+}
+
+/* Glitch: for a quarter second the band tears into slices, one inverted.
+   The more entropy has accumulated, the more often it happens (cubes.js). */
+#cubes.glitch { animation: glitch .26s steps(1, end) both; }
+@keyframes glitch {
+  0%   { transform: translateX(-.6rem); clip-path: inset(0 0 58% 0); }
+  15%  { transform: translateX(.9rem);  clip-path: inset(34% 0 41% 0); filter: invert(1); }
+  30%  { transform: translateX(-.2rem); clip-path: inset(62% 0 4% 0); filter: none; }
+  45%  { transform: none;               clip-path: inset(8% 0 72% 0); }
+  60%  { transform: translateX(.35rem); clip-path: inset(0 0 0 0); }
+  80%  { transform: translateX(-.15rem) scaleY(.985); clip-path: inset(47% 0 49% 0); }
+  100% { transform: none; clip-path: none; filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
