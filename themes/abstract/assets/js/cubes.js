@@ -5,7 +5,8 @@
 //   inspection - the parts laid out in rings around the lit core
 // then it is rebuilt bottom-up as outlines, turning solid when the last piece lands.
 // Pure CSS 3D: JS sets each cube's target and delay, CSS transitions animate.
-// Click to go to the next step; hovering pauses the loop.
+// Click to go to the next step; hovering pauses the loop. A readout under the
+// cube names the step.
 (() => {
   const root = document.getElementById('cubes');
   if (!root) return;
@@ -45,22 +46,26 @@
     { name: 'inspection', at: ring, delay: n => n * 35 },
   ];
 
-  const MOVE = 1200; // ms; matches the #cubes .cube transition in main.css
+  const MOVE = 1800; // ms; matches the #cubes .cube transition in main.css
+  const HOLD = 6500; // ms between steps
+  // The readout under the cube: step number and name.
+  const LABELS = { whole: '01 / 04   whole', analysis: '02 / 04   analysis', inspection: '03 / 04   inspection', rebuilding: '04 / 04   synthesis' };
+  const setPhase = name => { root.dataset.phase = name; root.dataset.label = LABELS[name]; };
   let step = 0, settle;
   const show = () => {
     const s = steps[step % steps.length];
     clearTimeout(settle);
     // Rebuilding keeps the outlines; the block turns solid once the last piece lands.
     const rebuilding = s.name === 'whole' && root.classList.contains('ready');
-    root.dataset.phase = rebuilding ? 'rebuilding' : s.name;
+    setPhase(rebuilding ? 'rebuilding' : s.name);
     let last = 0;
     cubes.forEach((c, n) => {
       const [x, y, z] = s.at(n);
       last = Math.max(last, s.delay(n));
-      c.style.transitionDelay = s.delay(n) + 'ms';
+      c.style.setProperty('--delay', s.delay(n) + 'ms'); // read only by the animating rule, so the first paint is instant
       c.style.transform = `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${-y}), calc(var(--u) * ${z}))`;
     });
-    if (rebuilding) settle = setTimeout(() => { root.dataset.phase = 'whole'; }, last + MOVE);
+    if (rebuilding) settle = setTimeout(() => setPhase('whole'), last + MOVE);
   };
 
   // One cube = 1/9 of the band's shorter side, so every step fits on phones too.
@@ -73,18 +78,14 @@
   // Transitions switch on at the first move, so the page always opens on the still block.
   const next = () => { root.classList.add('ready'); step++; show(); };
   const pause = () => { clearTimeout(timer); timer = null; };
-  const play = (wait = 5000) => {
+  const play = (wait = HOLD) => {
     pause();
-    timer = setTimeout(function tick() { next(); timer = setTimeout(tick, 5000); }, wait);
+    timer = setTimeout(function tick() { next(); timer = setTimeout(tick, HOLD); }, wait);
   };
   root.addEventListener('click', () => { next(); if (timer) play(); });
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // still block; clicks still step
   root.addEventListener('mouseenter', pause);
   root.addEventListener('mouseleave', () => play());
-  play(2500);
-  addEventListener('mousemove', e => {
-    const dx = (e.clientX / innerWidth * 2 - 1) * 2, dy = (e.clientY / innerHeight * 2 - 1) * 2;
-    root.style.perspectiveOrigin = `calc(50% + var(--u) * ${dx}) calc(50% + var(--u) * ${dy})`;
-  });
+  play(3500);
 })();

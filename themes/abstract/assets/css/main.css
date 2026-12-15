@@ -1,9 +1,17 @@
+/* Abstract: In Praise of Shadows (Tanizaki), drawn with the precision of
+   Ryoji Ikeda. The page is mostly shadow; text is dim; pure white is kept
+   for the few things that matter (the cube's core, what you point at).
+   Hairlines, monospace data, one left-aligned column. */
+
 :root {
-  --bg: #000;
-  --fg: rgb(255 255 255 / .9);
-  --muted: #858585; /* 5.5:1 on black */
-  --ease: cubic-bezier(.19, 1, .22, 1);
-  --measure: 42rem;
+  --bg: #050505;
+  --fg: #b4b4b4;    /* body text, 9.8:1 */
+  --hi: #ededed;    /* signal: titles, hover, the core; 17:1 */
+  --muted: #858585; /* data and labels, 5.5:1 */
+  --line: #262626;  /* hairlines */
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --measure: 40rem;
   color-scheme: dark;
 }
 
@@ -13,79 +21,75 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: clamp(15px, 1vw + 10px, 18px)/1.65 Georgia, 'Times New Roman', serif;
+  font: 15px/1.75 var(--sans);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow-x: clip; /* the full-width home band uses 100vw */
+  -webkit-font-smoothing: antialiased;
 }
 
-main { flex: 1; width: min(100% - 2rem, var(--measure)); margin: 0 auto; }
+main { flex: 1; width: min(100% - 3rem, var(--measure)); margin: 0 auto; }
 
-a { color: inherit; }
 img { max-width: 100%; height: auto; }
 
-/* Links: a white bar wipes in on hover (the old theme's signature). */
-a:not(.card), .card strong {
-  text-decoration: none;
-  padding: 0 .2em;
-  background: linear-gradient(var(--fg), var(--fg)) no-repeat left / 0 100%;
-  transition: background-size .5s var(--ease), color .5s var(--ease);
-}
-:is(.content, .intro) a { text-decoration: underline; padding: 0; }
-a:not(.card):is(:hover, :focus-visible), .card:is(:hover, :focus-visible) strong {
-  background-size: 100% 100%;
-  color: #000;
-  text-decoration: none;
-  outline: none;
+/* Data voice: small monospace capitals. */
+.site-title, .menu, .label, .meta, time, .site-footer, .prev-next small, .pagination, .toc, #cubes::after {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
 }
 
-/* Header */
+/* Links brighten to white; nothing slides or wipes. */
+a { color: inherit; text-decoration: none; transition: color .6s; }
+a:is(:hover, :focus-visible) { color: var(--hi); outline: none; }
+.content a, .intro a {
+  color: var(--hi);
+  text-decoration: underline 1px var(--muted);
+  text-underline-offset: .25em;
+}
+.content a:is(:hover, :focus-visible) { text-decoration-color: var(--hi); }
+
+/* Header and footer */
 .site-header {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: .5rem 1.5rem;
-  padding: 1rem 1.5rem;
+  padding: 1.25rem 1.5rem;
   position: relative;
-  z-index: 1;
+  z-index: 3;
 }
-.site-title { letter-spacing: .1em; margin-left: -.2em; } /* offset padding so text aligns with the edge */
-.menu { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; letter-spacing: .1em; }
-.menu a { color: var(--muted); }
-.menu a[aria-current] { color: var(--fg); }
+.site-title { color: var(--hi); }
+.menu { display: flex; flex-wrap: wrap; gap: .25rem 2rem; color: var(--muted); }
+.menu a[aria-current] { color: var(--hi); }
+.site-footer { color: var(--muted); padding: 4rem 1.5rem 1.5rem; }
 
-.site-footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: .8em;
-  padding: 3rem 1rem 1.5rem;
-}
+/* Headings: one weight, size and light carry the hierarchy. */
+h1, h2, h3, h4, h5, h6 { color: var(--hi); font-weight: normal; line-height: 1.3; margin: 2.5em 0 .6em; }
+h2 { font-size: 1.3em; }
+h3 { font-size: 1.1em; }
+h4, h5, h6 { font-size: 1em; color: var(--fg); }
+.page-title { font-size: 1.6em; letter-spacing: .02em; margin: 3rem 0 .25rem; }
+.label { color: var(--muted); margin: 3rem 0 0; }
+.meta { color: var(--muted); margin: 0 0 3rem; }
+.tagline { color: var(--muted); }
 
-/* Headings and text: one weight everywhere, size carries the hierarchy. */
-h1, h2, h3, h4, h5, h6 { font-weight: normal; letter-spacing: .03em; line-height: 1.3; margin: 2em 0 .5em; }
-h2 { font-size: 1.45em; }
-h3 { font-size: 1.2em; }
-h4, h5, h6 { font-size: 1em; font-style: italic; }
-.page-title { text-align: center; font-size: 2em; letter-spacing: .05em; margin: 2rem 0 .5rem; }
-.label { font-size: .8em; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; margin-top: 3rem; }
-.meta { text-align: center; color: var(--muted); font-size: .85em; margin: 0 0 2rem; }
-.tagline { text-align: center; color: var(--muted); }
-blockquote { margin: 1.5em 0; padding-left: 1em; border-left: 4px solid var(--fg); }
-table { border-collapse: collapse; margin: 1em auto; }
-th, td { border: 1px solid var(--muted); padding: .3em .8em; }
+blockquote { margin: 2em 0; padding-left: 1.25em; border-left: 1px solid var(--muted); color: var(--hi); }
+hr { border: 0; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; margin: 1.5em 0; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: .35em 1.25em .35em 0; text-align: left; }
+th { color: var(--muted); font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 
-/* Code: monochrome Chroma palette */
-code { font: .85em/1.5 ui-monospace, Consolas, monospace; }
-pre { overflow-x: auto; padding: 1em; border: 1px solid #333; }
-.chroma { color: #e5e5e5; background: #000; }
-.chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .nb) { color: #fff; font-weight: bold; }
-.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .ld) { color: #808080; font-weight: bold; }
-.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo) { color: #9c9c9c; font-weight: bold; }
-.chroma :is(.c, .ch, .cm, .c1, .cs, .na) { color: #007f7f; }
-.chroma :is(.cp, .cpf) { color: #008f8f; font-weight: bold; }
-.chroma .err { color: #f00; }
+/* Code: greys only. */
+code { font: .88em/1.6 var(--mono); }
+pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); }
+.chroma { color: var(--fg); background: none; }
+.chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .nb) { color: var(--hi); }
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .ld, .m, .mb, .mf, .mh, .mi, .il, .mo) { color: #9a9a9a; }
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf) { color: var(--muted); font-style: italic; }
 
 /* Table of contents: pinned left on wide screens, hidden otherwise. */
 .toc { display: none; }
@@ -96,76 +100,97 @@ pre { overflow-x: auto; padding: 1em; border: 1px solid #333; }
     left: 1.5rem;
     top: 30vh;
     width: calc((100vw - var(--measure)) / 2 - 3rem);
-    scrollbar-width: none;
     max-height: 60vh;
     overflow-y: auto;
-    font-size: .85em;
-    line-height: 1.4;
+    scrollbar-width: none;
+    color: var(--muted);
+    line-height: 2;
   }
-  .toc ul { list-style: none; padding-left: 1em; margin: 0; }
+  .toc ul { list-style: none; padding-left: 1.25em; margin: 0; }
   .toc > nav > ul { padding-left: 0; }
 }
 
-/* List pages: cover grid with the title and date always visible. */
+/* Project grid: covers sit in shadow, in greyscale, and surface when pointed at. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 2rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 2.5rem 1.5rem;
   margin: 2rem 0;
 }
-.card { display: flex; flex-direction: column; align-items: flex-start; gap: .25em; text-decoration: none; }
+.card { display: flex; flex-direction: column; gap: .3em; }
 .card img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border: 1px solid #333;
-  margin-bottom: .4em;
-  transition: opacity .3s;
+  margin-bottom: .6em;
+  filter: grayscale(1) brightness(.55) contrast(1.1);
+  transition: filter 1s;
 }
-.card:is(:hover, :focus-visible) img { opacity: .75; }
-.card strong { font-weight: normal; margin-left: -.2em; }
-.card .summary { font-size: .9em; }
-.card time { font-size: .8em; color: var(--muted); }
+.card:is(:hover, :focus-visible) img { filter: grayscale(1) brightness(.9) contrast(1.1); }
+.card strong { color: var(--hi); font-weight: normal; }
+.card .summary { font-size: .93em; }
+.card time { color: var(--muted); }
 
-/* Dated lists (blog, home). */
-.entries { list-style: none; padding: 0; margin: 1rem 0 2rem; }
+/* Indexed lists (blog, home): 01, 02, 03 ... */
+.entries { list-style: none; padding: 0; margin: 1rem 0 2rem; counter-reset: entry; border-top: 1px solid var(--line); }
 .entries li {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 3.5ch 1fr auto;
   align-items: baseline;
   gap: 1rem;
-  padding: .5em 0;
-  border-bottom: 1px solid #222;
+  padding: .7em 0;
+  border-bottom: 1px solid var(--line);
 }
-.entries a { margin-left: -.2em; }
-.entries time { color: var(--muted); font-size: .85em; white-space: nowrap; }
+.entries li::before {
+  counter-increment: entry;
+  content: counter(entry, decimal-leading-zero);
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+.entries a { color: var(--hi); }
+.entries time { color: var(--muted); white-space: nowrap; }
 
-.prev-next { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; }
+.prev-next { display: flex; justify-content: space-between; gap: 1rem; margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .prev-next small { display: block; color: var(--muted); }
 .prev-next a:last-child { text-align: right; }
 
-.pagination { display: flex; justify-content: center; gap: 1rem; list-style: none; padding: 0; }
-.pagination .active { text-decoration: underline; }
-.pagination .disabled { color: var(--muted); }
+.pagination { display: flex; gap: 2rem; list-style: none; padding: 0; color: var(--muted); }
+.pagination .active { color: var(--hi); }
 
-/* Home: the cube animation (see assets/js/cubes.js), in a full-width band. */
+/* Home: the cube (see assets/js/cubes.js) in a full-width band that fades into shadow. */
 #cubes {
   position: relative;
-  height: 60vh;
+  height: 62vh;
   margin-inline: calc(50% - 50vw);
   perspective: calc(var(--u, 5vh) * 13);
-  transition: perspective-origin 1s ease-out;
   overflow: hidden;
   cursor: pointer;
 }
-.intro { font-size: 1.15em; margin-top: 2rem; }
+#cubes::before { /* the shadow closing in from the edges */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 60% at 50% 50%, transparent 45%, var(--bg) 100%);
+}
+#cubes::after { /* data readout: step and name */
+  content: attr(data-label);
+  position: absolute;
+  z-index: 2;
+  left: max(1.5rem, calc(50% - var(--measure) / 2));
+  bottom: 1rem;
+  color: var(--muted);
+  white-space: pre;
+}
+.intro { margin-top: 2rem; }
 #cubes .scene {
   position: absolute;
   left: 50%;
   top: 50%;
   transform-style: preserve-3d;
   transform: rotateX(-25deg) rotateY(-35deg);
-  animation: spin 60s linear infinite; /* slow turn so the block reads as an object */
+  animation: spin 120s linear infinite; /* a turn so slow it is felt more than seen */
 }
 @keyframes spin {
   from { transform: rotateX(-25deg) rotateY(0); }
@@ -178,28 +203,29 @@ pre { overflow-x: auto; padding: 1em; border: 1px solid #333; }
   margin: calc(var(--u) / -2);
   transform-style: preserve-3d;
 }
-#cubes.ready .cube { transition: transform 1.2s cubic-bezier(.65, 0, .35, 1); }
-/* Solid faces, shaded as if lit from above: front/back, sides, top, bottom. */
+#cubes.ready .cube { transition: transform 1.8s cubic-bezier(.65, 0, .35, 1) var(--delay, 0s); } /* keep in step with MOVE in cubes.js */
+/* Whole: faces in shadow, lit faintly from above, edges drawn as hairlines. */
 #cubes i {
   position: absolute;
   inset: 0;
-  background: #cfcfcf;
-  border: 1px solid transparent;
+  background: #262626;
+  border: 1px solid rgb(255 255 255 / .14);
   backface-visibility: hidden;
-  transition: background-color .8s, border-color .8s, box-shadow .8s;
+  transition: background-color 1.2s, border-color 1.2s, box-shadow 1.2s;
 }
-#cubes i:nth-child(3), #cubes i:nth-child(4) { background: #9a9a9a; }
-#cubes i:nth-child(5) { background: #fff; }
-#cubes i:nth-child(6) { background: #5a5a5a; }
-/* Taken apart (and while rebuilding): the pieces are outlines and the core is lit. */
+#cubes i:nth-child(3), #cubes i:nth-child(4) { background: #161616; }
+#cubes i:nth-child(5) { background: #3a3a3a; }
+#cubes i:nth-child(6) { background: #0b0b0b; }
+/* Taken apart (and while rebuilding): bare structure in hairlines; the core is the one light. */
 #cubes:is([data-phase="analysis"], [data-phase="inspection"], [data-phase="rebuilding"]) .cube:not(.core) i {
   background: transparent;
-  border-color: rgb(255 255 255 / .75);
+  border-color: rgb(255 255 255 / .55);
   backface-visibility: visible;
 }
 #cubes:is([data-phase="analysis"], [data-phase="inspection"], [data-phase="rebuilding"]) .core i {
-  background: #fff;
-  box-shadow: 0 0 calc(var(--u) * .6) rgb(255 255 255 / .8);
+  background: var(--hi);
+  border-color: var(--hi);
+  box-shadow: 0 0 calc(var(--u) * .5) rgb(255 255 255 / .3);
 }
 
 @media (prefers-reduced-motion: reduce) {
