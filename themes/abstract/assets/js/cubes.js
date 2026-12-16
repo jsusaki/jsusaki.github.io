@@ -1,8 +1,8 @@
 // Home page animation: learning by reverse engineering.
-//   black box  - a solid, opaque 3x3x3 block
+//   unknown    - a solid, opaque 3x3x3 block (a black box)
 //   decompose  - taken apart layer by layer; pieces turn to outlines and
 //                the hidden centre piece (the core) appears
-//   white box  - every part laid out around the lit core; here and at the end of
+//   known      - every part (a white box) laid out around the lit core; here and at the end of
 //                decompose each piece is labelled with
 //                its data (index and binary): what was hidden is now readable
 //   recompose  - rebuilt bottom-up as outlines; solid (a black box again)
@@ -92,7 +92,7 @@
   // Readout and phase.
   const MOVE = 1800; // ms; matches the #cubes .cube transition in main.css
   const HOLD = 6500; // ms between steps
-  const NAMES = { blackbox: ['01 / 04', 'black box'], decompose: ['02 / 04', 'decompose'], whitebox: ['03 / 04', 'white box'], recompose: ['04 / 04', 'recompose'] };
+  const NAMES = { blackbox: ['01 / 04', 'unknown'], decompose: ['02 / 04', 'decompose'], whitebox: ['03 / 04', 'known'], recompose: ['04 / 04', 'recompose'] };
   const write = (scrambled = false) => {
     const f = scrambled ? scramble : s => s;
     const [n, name] = NAMES[stage.dataset.phase];
