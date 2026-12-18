@@ -38,6 +38,7 @@ body {
 main { flex: 1; width: min(100% - 3rem, var(--measure)); margin: 0 auto; }
 
 img { max-width: 100%; height: auto; }
+.content img[src$=".gif"] { width: 100%; image-rendering: pixelated; } /* pixel-art animations: scale up sharp */
 
 /* Data voice: small monospace capitals. */
 .site-title, .menu, .switches, .label, .meta, time, .site-footer, .prev-next small, .pagination, .toc, .readout {

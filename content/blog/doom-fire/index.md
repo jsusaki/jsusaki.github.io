@@ -7,7 +7,7 @@ repo = "https://github.com/jsusaki/doom_fire"
 
 The fire on the title screen of PSX Doom looks like a particle system, but it is a grid of numbers and one rule applied to every cell, every frame. This is my version of it, in C with [SDL3](https://wiki.libsdl.org/SDL3/FrontPage), following Fabien Sanglard's write-up, [How DOOM fire was done](https://fabiensanglard.net/doom_fire_psx).
 
-![Doom fire, scarlet rot palette](cover.png)
+![Doom fire, scarlet rot palette](cover.gif)
 
 ## Heat and palette
 
