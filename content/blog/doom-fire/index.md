@@ -5,7 +5,8 @@ summary = "The PSX Doom fire effect in C and SDL3: a grid of heat values, a 37-c
 repo = "https://github.com/jsusaki/doom_fire"
 +++
 
-The fire on the title screen of PSX Doom looks like a particle system, but it is a grid of numbers and one rule applied to every cell, every frame. This is my version of it, in C with [SDL3](https://wiki.libsdl.org/SDL3/FrontPage), following Fabien Sanglard's write-up, [How DOOM fire was done](https://fabiensanglard.net/doom_fire_psx).
+This is the fire in the title screen of PSX Doom. It seems as a fluid dynamics, but it is a grid of numbers with one rule applied to every cell every frame. 
+This is implemented in C99 with [SDL3](https://wiki.libsdl.org/SDL3/FrontPage), following Fabien Sanglard's, [How DOOM fire was done](https://fabiensanglard.net/doom_fire_psx).
 
 ![Doom fire, scarlet rot palette](cover.gif)
 
@@ -83,7 +84,9 @@ That is the whole effect. The shape of the flames, the tongues breaking off and 
 
 ## Palettes
 
-Besides the original, I added three palettes of my own, switched with keys 1–4: *doom*, *ibis* (black to crimson to pale pink), *teal* (black through sea green to lavender) and *scarlet rot* (black to scarlet to pale rose), shown above.
+Besides the original, I added three palettes of my own, switched with keys 1–4: *doom*, *ibis* (black to crimson to pale pink), *teal* (black through sea green to lavender) and *scarlet rot* (black to scarlet to pale rose). The fire above uses scarlet rot. Each strip runs from heat 0 on the left to 36 on the right:
+
+![The four palettes, heat 0 to 36](palettes.png)
 
 ## Controls
 
