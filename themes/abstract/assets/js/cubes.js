@@ -346,13 +346,12 @@ const startCubes = () => {
   // Tesseract: what comes after heat death (or type "tesseract"). The block
   // decomposes, and the decomposition carries on without end: copies of the
   // pieces appear around them one shell at a time, on a beat (5x5x5, 7x7x7,
-  // ...), the outer ones fading into haze; then the whole grid slowly expands
-  // while waves of light travel out from the core through it. On leaving, the
-  // shells retract from the outside in and the block recomposes.
+  // ...), the outer ones fading into haze; then the whole grid slowly expands.
+  // On leaving, the shells retract from the outside in and the block recomposes.
   // The copies are plain lines on one canvas behind the pieces, projected
   // through the scene's own turn and perspective, so they turn with the real
   // pieces; once the first shell is drawn there too, the real ones hand over.
-  const SPREAD = 2.2, SHELLS = 6, STEP = 420, GROWN = 2600; // decompose spacing, shells, ms per shell, ms before the first
+  const SPREAD = 2.2, SHELLS = 9, STEP = 340, GROWN = 2600, HAZE = 20; // decompose spacing, shells, ms per shell, ms before the first
   const corners = [];
   for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) corners.push([x, y, z]);
   const edges = [];
@@ -360,12 +359,10 @@ const startCubes = () => {
   const cells = []; // every grid place but the core's, with its shell (1 = the real pieces' places)
   for (let x = -SHELLS; x <= SHELLS; x++) for (let y = -SHELLS; y <= SHELLS; y++) for (let z = -SHELLS; z <= SHELLS; z++) {
     const shell = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
-    if (shell) cells.push({ g: [x, y, z], shell, r: Math.hypot(x, y, z) });
+    if (shell) cells.push({ g: [x, y, z], shell });
   }
   const clamp = v => Math.min(1, Math.max(0, v)); // and ease(), from the arcs above
-  let sky, drawing = 0, enterAt = 0, leaveAt = 0, waves = [], lastWave = 0;
-  const emit = now => { if (now - lastWave > 300) { lastWave = now; waves.push(now); } };
-  document.addEventListener('music-hit', () => { if (stage.dataset.phase === 'tesseract') emit(performance.now()); }, on);
+  let sky, drawing = 0, enterAt = 0, leaveAt = 0;
   const drawSky = now => {
     const w = root.clientWidth, h = root.clientHeight, dpr = devicePixelRatio || 1;
     if (sky.width !== Math.round(w * dpr) || sky.height !== Math.round(h * dpr)) { sky.width = Math.round(w * dpr); sky.height = Math.round(h * dpr); }
@@ -375,44 +372,48 @@ const startCubes = () => {
     const open = stage.dataset.phase === 'tesseract';
     if (!open && !leaveAt) leaveAt = now;
     const out = open ? 0 : now - leaveAt; // ms since leaving
-    if (!open && out > SHELLS * 110 + 300) { drawing = 0; root.style.removeProperty('--fade'); return; } // all retracted
+    if (!open && out > SHELLS * 70 + 300) { drawing = 0; root.style.removeProperty('--fade'); return; } // all retracted
     const t = now - enterAt;
     // The real pieces hand over to their drawn copies once the first shell is up, and come back on leaving.
     root.style.setProperty('--fade', (open ? 1 - clamp((t - GROWN) / 500) : clamp(out / 400)).toFixed(3));
     const grow = open ? ease(clamp((t - GROWN) / 14000)) : 0; // then the grid slowly expands
-    const S = SPREAD + 1.6 * grow; // spacing, in cube sizes
+    const S = SPREAD + 0.5 * grow; // spacing, in cube sizes
     const u = parseFloat(root.style.getPropertyValue('--u')), d = 13 * u, near = d - u / 2; // #cubes perspective
     const m = new DOMMatrix(getComputedStyle(scene).transform);
     const P = (x, y, z) => { // a point in the scene (cube sizes) to the view: [x, y, z] in px, before perspective
       x *= u; y *= u; z *= u;
       return [m.m11 * x + m.m21 * y + m.m31 * z + m.m41, m.m12 * x + m.m22 * y + m.m32 * z + m.m42, m.m13 * x + m.m23 * y + m.m33 * z + m.m43];
     };
+    const o = P(0, 0, 0), offs = corners.map(c => P(...c).map((v, x) => v - o[x])); // the projection is linear: corner offsets once a frame
+    const pts = corners.map(() => [0, 0, 0]);
     const seg = (p, q, to) => { // a 3D segment onto a path, cut where it passes behind the viewer
       if (p[2] > near && q[2] > near) return;
       if (p[2] > near) [p, q] = [q, p];
+      else if (q[2] <= near) { // both in front: the usual case
+        const kp = d / (d - p[2]), kq = d / (d - q[2]);
+        to.moveTo(w / 2 + p[0] * kp, h / 2 + p[1] * kp); to.lineTo(w / 2 + q[0] * kq, h / 2 + q[1] * kq);
+        return;
+      }
       if (q[2] > near) { const k = (near - p[2]) / (q[2] - p[2]); q = p.map((v, x) => v + (q[x] - v) * k); }
       const kp = d / (d - p[2]), kq = d / (d - q[2]);
       to.moveTo(w / 2 + p[0] * kp, h / 2 + p[1] * kp);
       to.lineTo(w / 2 + q[0] * kq, h / 2 + q[1] * kq);
     };
-    // Waves of light from the core, now and then (and on the beat).
-    if (open && !still && t > GROWN && now - lastWave > 2600) emit(now);
-    waves = waves.filter(at => now - at < 6000);
     const paths = Array.from({ length: 16 }, () => new Path2D()); // by brightness: one stroke each
     for (const c of cells) {
       // Shell by shell: in on the beat after the decomposition, out from the outside in on leaving.
-      const shown = open ? ease(clamp((t - GROWN - (c.shell - 1) * STEP) / 260)) : 1 - ease(clamp((out - (SHELLS - c.shell) * 110) / 200));
+      const shown = open ? ease(clamp((t - GROWN - (c.shell - 1) * STEP) / 260)) : 1 - ease(clamp((out - (SHELLS - c.shell) * 70) / 200));
       if (shown <= 0) continue;
       const x = c.g[0] * S, y = c.g[1] * S, z = c.g[2] * S; // the first shell sits exactly on the real pieces until the grid expands
       const ctr = P(x, y, z);
       const away = Math.hypot(ctr[0], ctr[1], d - ctr[2]) / u - 13; // distance beyond the block's, in cube sizes
-      let a = 0.6 * Math.exp(-Math.max(0, away) / 7) * shown;
-      for (const at of waves) a *= 1 + 1.6 * Math.exp(-((((c.r * S) - (now - at) / 1000 * 7) / 1.6) ** 2)); // a wave passing
-      if (a < 0.03) continue;
-      const kc = d / (d - ctr[2]); // off screen: skip
+      const a = 0.6 * Math.exp(-Math.max(0, away) / HAZE) * shown;
+      if (a < 0.05) continue;
+      const kc = d / (d - ctr[2]); // off screen, or a speck lost in the haze: skip
+      if (ctr[2] < near && kc * u < 4) continue;
       if (ctr[2] < near && (Math.abs(ctr[0] * kc) > w * 0.6 + u * kc || Math.abs(ctr[1] * kc) > h * 0.6 + u * kc)) continue;
       const sz = 0.4 + 0.6 * shown; // each copy grows to full size as it appears
-      const pts = corners.map(([cx, cy, cz]) => P(x + cx * sz, y + cy * sz, z + cz * sz));
+      for (let n = 0; n < 8; n++) for (let x = 0; x < 3; x++) pts[n][x] = ctr[x] + offs[n][x] * sz;
       const to = paths[Math.min(15, Math.round(Math.min(a, 0.9) / 0.9 * 15))];
       for (const [p, q] of edges) seg(pts[p], pts[q], to);
     }
@@ -431,7 +432,7 @@ const startCubes = () => {
     root.classList.add('ready');
     clearTimeout(settle); quote(false); showTags(false);
     setPhase('tesseract');
-    enterAt = performance.now(); leaveAt = 0; waves = []; lastWave = 0;
+    enterAt = performance.now(); leaveAt = 0;
     if (!drawing) drawing = requestAnimationFrame(drawSky);
     place(n => block(n).map(v => v * SPREAD), n => Math.hypot(...block(n)) * 250); // decompose, from the core out
     glitch();
