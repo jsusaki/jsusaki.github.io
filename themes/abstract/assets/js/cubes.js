@@ -201,7 +201,7 @@ const startCubes = () => {
       const sx = Math.sign(ax - p.x) || 1;
       let ex = p.x + sx * Math.abs(ay - p.y);
       if (sx * (ax - ex) < 12) ex = ax - sx * 12;
-      leaders[n].setAttribute('points', `${p.x.toFixed(1)},${p.y.toFixed(1)} ${ex.toFixed(1)},${ay.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)}`);
+      leaders[n].setAttribute('points', `${ax.toFixed(1)},${ay.toFixed(1)} ${ex.toFixed(1)},${ay.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`); // from the label, so the dots stay put as the piece moves
     });
     follow = requestAnimationFrame(drawLines);
   };
