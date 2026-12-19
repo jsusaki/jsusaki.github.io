@@ -107,16 +107,19 @@ th { color: var(--muted); font: 11px var(--mono); letter-spacing: .14em; text-tr
 /* Code: greys only. */
 code { font: .88em/1.6 var(--mono); }
 pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); }
-/* Code: muted hues on the dark page, one per kind of token; >= 7:1 on --bg (comments 5.5:1). */
-.chroma { color: var(--fg); background: none; }
-.chroma :is(.k, .kd, .kn, .kp, .kr, .ow) { color: #c4a7e7; }                    /* keywords: lavender */
-.chroma :is(.kt, .nb, .bp, .nc, .nn, .nt) { color: #8ec5d6; }                  /* types, builtins: steel blue */
-.chroma :is(.nf, .fm, .nx) { color: #e9d49c; }                                 /* functions: pale gold */
-.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .sh, .si, .sx, .sr, .s1, .ss, .cpf) { color: #a9cf96; } /* strings: sage */
-.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .kc, .se, .no) { color: #e8a582; } /* numbers, constants, escapes: peach */
-.chroma :is(.cp, .nd) { color: #e392a6; }                                      /* preprocessor, decorators: rose */
-.chroma :is(.c, .ch, .cm, .c1, .cs) { color: var(--muted); } /* comments: dim */
-.chroma :is(.o, .p) { color: #9c9c9c; }                                        /* operators, punctuation: recede */
+/* Code: VS Code's Dark+ colours. */
+.chroma { color: #d4d4d4; background: none; }
+.chroma :is(.n, .nv, .nl, .na) { color: #9cdcfe; }                                /* variables */
+.chroma :is(.k, .kn, .kp, .cp, .ow) { color: #c586c0; }                           /* control flow, #include */
+.chroma :is(.kd, .kr, .kt, .kc, .nb, .bp) { color: #569cd6; }                     /* storage, built-in types, true/false */
+.chroma :is(.nc, .nn, .nt) { color: #4ec9b0; }                                    /* classes, namespaces */
+.chroma :is(.nf, .fm, .nx, .nd) { color: #dcdcaa; }                               /* functions */
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .sh, .si, .sx, .sr, .s1, .ss, .cpf) { color: #ce9178; } /* strings */
+.chroma .se { color: #d7ba7d; }                                                   /* escapes */
+.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo) { color: #b5cea8; }                 /* numbers */
+.chroma .no { color: #4fc1ff; }                                                   /* constants */
+.chroma :is(.c, .ch, .cm, .c1, .cs) { color: #6a9955; }                           /* comments */
+.chroma :is(.o, .p) { color: #d4d4d4; }                                           /* operators, punctuation */
 .invert pre { filter: hue-rotate(180deg); } /* keep the hues when the page is inverted */
 
 /* Table of contents: on wide screens, pinned just left of the text column;
