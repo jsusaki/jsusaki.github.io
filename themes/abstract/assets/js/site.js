@@ -103,20 +103,46 @@
   const musicButton = document.querySelector('.music');
   let music = sessionStorage.getItem('music') === 'on';
   let audio, actx, meter, samples, level = 0, lastHit = 0;
+  // Waveform, drawn like an oscilloscope: each frame starts at the same point
+  // of the wave (an upward zero crossing), so repeating tones stand still; the
+  // trace is a smooth curve that swells in the middle and fades to flat at both
+  // ends; its sensitivity follows the recent loudness; earlier frames fade
+  // rather than vanish, leaving a faint phosphor afterglow.
   const wave = document.querySelector('.wave'), pen = wave?.getContext('2d');
+  let loud = 0.1; // recent peak, for the auto-gain
   const drawWave = () => {
     const dpr = devicePixelRatio, w = wave.clientWidth * dpr, h = wave.clientHeight * dpr;
-    if (wave.width !== w) wave.width = w;
-    if (wave.height !== h) wave.height = h;
-    pen.clearRect(0, 0, w, h);
-    pen.strokeStyle = 'rgb(237 237 237 / .55)';
-    pen.lineWidth = dpr;
-    pen.beginPath();
-    for (let x = 0; x <= w; x += 2 * dpr) {
-      const v = Math.max(-1, Math.min(1, samples[(x / w * (samples.length - 1)) | 0] * 2)); // x2: quiet passages still move
-      pen.lineTo(x, h / 2 - v * h / 2);
+    if (wave.width !== w || wave.height !== h) { wave.width = w; wave.height = h; }
+    pen.globalCompositeOperation = 'destination-out'; // fade what is there: the afterglow
+    pen.fillStyle = 'rgb(0 0 0 / .3)';
+    pen.fillRect(0, 0, w, h);
+    pen.globalCompositeOperation = 'source-over';
+
+    const span = samples.length / 2; // half the buffer shown, so a trigger point always fits
+    let start = 0;
+    for (let i = 1; i < span; i++) if (samples[i - 1] < 0 && samples[i] >= 0) { start = i; break; }
+    let peak = 0;
+    for (let i = start; i < start + span; i++) peak = Math.max(peak, Math.abs(samples[i]));
+    loud = loud * 0.95 + peak * 0.05;
+    const gain = 0.8 / Math.max(loud, 0.02);
+
+    const points = [], step = 4 * dpr;
+    for (let x = 0; x <= w; x += step) {
+      const t = x / w, taper = Math.sin(Math.PI * t); // 0 at the edges, 1 in the middle
+      const v = Math.max(-1, Math.min(1, samples[start + ((t * (span - 1)) | 0)] * gain)) * taper;
+      points.push([x, h / 2 - v * (h / 2 - dpr)]);
     }
-    pen.stroke();
+    const trace = () => { // a smooth curve: through the midpoints, bending at each point
+      pen.beginPath();
+      pen.moveTo(...points[0]);
+      for (let i = 1; i < points.length - 1; i++)
+        pen.quadraticCurveTo(...points[i], (points[i][0] + points[i + 1][0]) / 2, (points[i][1] + points[i + 1][1]) / 2);
+      pen.lineTo(...points.at(-1));
+      pen.stroke();
+    };
+    pen.lineCap = pen.lineJoin = 'round';
+    pen.strokeStyle = 'rgb(237 237 237 / .08)'; pen.lineWidth = 4 * dpr; trace(); // soft halo
+    pen.strokeStyle = 'rgb(237 237 237 / .75)'; pen.lineWidth = dpr; trace();      // the line
   };
   const listen = now => {
     if (audio.paused) { wave?.classList.remove('on'); return; }
