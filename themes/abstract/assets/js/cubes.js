@@ -344,38 +344,41 @@ const startCubes = () => {
   const scatter = () => place(() => [0, 0, 0].map(() => (Math.random() * 2 - 1) * 4), () => Math.random() * 3000);
 
   // Tesseract: what comes after heat death (or type "tesseract"). The pieces
-  // fall back into one lit block, and the block turns out to be one room of
-  // an endless lattice: the same room repeated in every direction, fading
-  // into the dark, crossed by beams of light that run off to infinity, with
-  // pulses travelling along them. The view slowly falls inward (main.css).
-  // The lattice is plain lines on one canvas behind the pieces, projected each
-  // frame through the scene's own turn, scale and perspective: hundreds of
-  // overlapping 3D planes would have to be depth-sorted every frame instead.
-  const L = 4.5, R = [-2, -1, 0, 1, 2]; // room spacing and reach, in cube sizes
-  const rooms = [];
-  for (const a of R) for (const b of R.slice(1, 4)) for (const c of R)
-    if (a || b || c) rooms.push({ at: [a * L, b * L, c * L], a: 0.45 / (1 + Math.hypot(a, b, c)) }); // the centre room is the cube itself
+  // fall back into one lit block, floating in an endless corridor of rooms the
+  // same size as itself. The corridor runs away from the viewer to a vanishing
+  // point behind the block and flows slowly towards them, so the rooms glide
+  // past. Light rings out of the block along the corridor (and on the beat,
+  // when the music plays). On entering, the rooms unfold outward from the
+  // block; on leaving, they fold back in, the farthest first.
+  // Plain lines on one canvas behind the pieces, projected by hand: hundreds of
+  // 3D planes would have to be depth-sorted every frame instead.
+  const L = 4.5, FAR = 64, NEAR = 9, GLIDE = 1.3; // room spacing, corridor reach (cube sizes), glide (cube sizes a second)
   const corners = [];
   for (const x of [-1.5, 1.5]) for (const y of [-1.5, 1.5]) for (const z of [-1.5, 1.5]) corners.push([x, y, z]);
-  const edges = corners.flatMap((p, m) => corners.slice(m + 1).filter(q => p.filter((v, x) => v !== q[x]).length === 1).map(q => [p, q]));
-  const beams = [];
-  const gaps = [-1.5, -0.5, 0.5, 1.5].map(v => v * L); // beams run in the gaps between rooms
-  for (const axis of [0, 1, 2]) for (const p of gaps) for (const q of gaps) {
-    const o = axis === 0 ? [0, p, q] : axis === 1 ? [p, 0, q] : [p, q, 0];
-    beams.push({ o, axis, pulse: Math.random() < 0.35 && { ms: 3000 + Math.random() * 5000, at: Math.random() } });
-  }
-  let sky, drawing = 0;
+  const edges = [];
+  corners.forEach((p, m) => corners.forEach((q, n) => { if (n > m && p.filter((v, x) => v !== q[x]).length === 1) edges.push([m, n]); }));
+  const rooms = []; // eight columns of rooms around a hollow centre: the corridor the block floats in
+  for (const cx of [-1, 0, 1]) for (const cy of [-1, 0, 1]) if (cx || cy)
+    for (let k = 0; k * L < FAR + NEAR; k++) rooms.push({ x: cx * L, y: cy * L, z0: k * L });
+  const RAIL = L - 1.5; // the corridor's inner walls: rails run along its four inner edges, rings of light along the rails
+  let sky, drawing = 0, enterAt = 0, leaveAt = 0, waves = [], lastRing = 0;
+  const emit = now => { if (now - lastRing > 300) { lastRing = now; waves.push(now); } };
+  document.addEventListener('music-hit', () => { if (stage.dataset.phase === 'tesseract') emit(performance.now()); }, on);
   const drawSky = now => {
     const w = root.clientWidth, h = root.clientHeight, dpr = devicePixelRatio || 1;
     if (sky.width !== Math.round(w * dpr) || sky.height !== Math.round(h * dpr)) { sky.width = Math.round(w * dpr); sky.height = Math.round(h * dpr); }
     const g = sky.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    g.lineWidth = 1;
+    const open = stage.dataset.phase === 'tesseract';
+    if (!open && !leaveAt) leaveAt = now;
+    if (!open && now - leaveAt > 2200) { drawing = 0; return; } // folded away
     const u = parseFloat(root.style.getPropertyValue('--u')), d = 13 * u, near = d - u / 2; // #cubes perspective
-    const cs = getComputedStyle(scene), m = new DOMMatrix(cs.transform), sc = parseFloat(cs.scale) || 1;
-    const P = ([x, y, z]) => { const p = m.transformPoint(new DOMPoint(x * u, y * u, z * u)); return [p.x * sc, p.y * sc, p.z * sc]; };
-    const seg = (p, q) => { // one 3D segment onto the path, cut where it passes behind the viewer
+    // The view: looking slightly down the corridor, swaying a little.
+    const tx = -0.12, ty = still ? 0 : 0.1 * Math.sin(now / 7000);
+    const cx = Math.cos(tx), sx = Math.sin(tx), cy = Math.cos(ty), sy = Math.sin(ty);
+    const V = (x, y, z) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy; return [x1 * u, (y * cx - z1 * sx) * u, (y * sx + z1 * cx) * u]; };
+    const seg = (p, q) => { // a 3D segment onto the path, cut where it passes behind the viewer
       if (p[2] > near && q[2] > near) return;
       if (p[2] > near) [p, q] = [q, p];
       if (q[2] > near) { const t = (near - p[2]) / (q[2] - p[2]); q = p.map((v, x) => v + (q[x] - v) * t); }
@@ -383,29 +386,51 @@ const startCubes = () => {
       g.moveTo(w / 2 + p[0] * kp, h / 2 + p[1] * kp);
       g.lineTo(w / 2 + q[0] * kq, h / 2 + q[1] * kq);
     };
+    const depth = z => Math.min(1, Math.max(0, (z + FAR) / FAR)) ** 2 * Math.min(1, Math.max(0, (NEAR - 3 - z) / 8)) ** 1.5; // dark far away, dissolving well before it reaches you
+    const shift = still ? 0 : (now / 1000 * GLIDE) % L;
+    // Unfolding: a room appears some time after entering, later the farther it is; on leaving, the farthest go first.
+    const shown = z => Math.min(1, Math.max(0, (now - enterAt - Math.abs(z) * 40) / 500))
+      * (open ? 1 : Math.min(1, Math.max(0, 1 - (now - leaveAt - (FAR - Math.abs(z)) * 22) / 400)));
     for (const r of rooms) {
-      g.strokeStyle = `rgb(255 255 255 / ${r.a})`;
+      const z = NEAR - ((r.z0 + shift) % (FAR + NEAR)); // flowing towards the viewer, wrapping unseen at the far end
+      const a = 0.5 * depth(z) * shown(z);
+      if (a < 0.01) continue;
+      const pts = corners.map(([x, y, c]) => V(r.x + x, r.y + y, z + c));
+      g.strokeStyle = `rgb(255 255 255 / ${a.toFixed(3)})`;
+      g.lineWidth = 0.6 + Math.min(1, Math.max(0, (z + 12) / 20)); // nearer, slightly heavier
       g.beginPath();
-      for (const [p, q] of edges) seg(P(p.map((v, x) => v + r.at[x])), P(q.map((v, x) => v + r.at[x])));
+      for (const [m, n] of edges) seg(pts[m], pts[n]);
       g.stroke();
     }
-    const along = (b, t) => b.o.map((v, x) => (x === b.axis ? t : v)); // a point on a beam
-    for (let n = 0; n < 10; n++) { // beams, in ten bands: brightest mid-way, gone at the ends
-      const t0 = -22 + n * 4.4;
-      g.strokeStyle = `rgb(255 255 255 / ${(0.2 * Math.sin(Math.PI * (n + 0.5) / 10) ** 2).toFixed(3)})`;
+    // Rails along the corridor's inner edges, in bands so they fade with depth.
+    g.lineWidth = 1;
+    for (let z = -FAR; z < NEAR; z += 6) {
+      const a = 0.35 * depth(z + 3) * shown(z + 3);
+      if (a < 0.01) continue;
+      g.strokeStyle = `rgb(255 255 255 / ${a.toFixed(3)})`;
       g.beginPath();
-      for (const b of beams) seg(P(along(b, t0)), P(along(b, t0 + 4.4)));
+      for (const x of [-RAIL, RAIL]) for (const y of [-RAIL, RAIL]) seg(V(x, y, z), V(x, y, z + 6));
       g.stroke();
     }
-    if (!still) for (const b of beams) if (b.pulse) { // pulses of light sliding along
-      const t = (now / b.pulse.ms + b.pulse.at) % 1, x = -20.5 + 41 * t;
-      g.strokeStyle = `rgb(255 255 255 / ${(0.9 * Math.sin(Math.PI * t)).toFixed(3)})`;
-      g.beginPath();
-      seg(P(along(b, x - 1.5)), P(along(b, x + 1.5)));
-      g.stroke();
+    // Light rings out of the block, both ways along the corridor: a glowing square riding the rails.
+    if (open && !still && now - lastRing > 2400) emit(now);
+    waves = waves.filter(t => now - t < 9000);
+    g.globalCompositeOperation = 'lighter';
+    for (const t of waves) for (const dir of [-1, 1]) {
+      const z = dir * 6 * (now - t) / 1000; // cube sizes a second
+      const a = depth(z) * (1 - (now - t) / 9000) * (open ? 1 : Math.max(0, 1 - (now - leaveAt) / 600));
+      if (a < 0.01) continue;
+      const sq = [[-RAIL, -RAIL], [RAIL, -RAIL], [RAIL, RAIL], [-RAIL, RAIL]].map(([x, y]) => V(x, y, z));
+      for (const [lw, k] of [[6, 0.15], [2.5, 0.3], [1, 1]]) { // a soft glow under a fine line
+        g.lineWidth = lw;
+        g.strokeStyle = `rgb(255 255 255 / ${(a * k).toFixed(3)})`;
+        g.beginPath();
+        sq.forEach((p, n) => seg(p, sq[(n + 1) % 4]));
+        g.stroke();
+      }
     }
-    // Keep drawing while shown or still fading out.
-    drawing = stage.dataset.phase === 'tesseract' || +getComputedStyle(sky).opacity > 0 ? requestAnimationFrame(drawSky) : 0;
+    g.globalCompositeOperation = 'source-over';
+    drawing = requestAnimationFrame(drawSky);
   };
   const tesseract = () => {
     if (!sky) {
@@ -415,6 +440,7 @@ const startCubes = () => {
     root.classList.add('ready');
     clearTimeout(settle); quote(false); showTags(false);
     setPhase('tesseract');
+    enterAt = performance.now(); leaveAt = 0; waves = []; lastRing = enterAt - 1800; // the first ring soon after the rooms unfold
     if (!drawing) drawing = requestAnimationFrame(drawSky);
     place(block, () => Math.random() * 1500);
     glitch();
