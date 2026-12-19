@@ -298,7 +298,9 @@ const startCubes = () => {
     const recompose = s.name === 'blackbox' && root.classList.contains('ready');
     if (recompose) age();
     setPhase(recompose ? 'recompose' : s.name);
-    const last = Math.max(...cubes.map((c, n) => s.delay(n)));
+    // Opening: the blueprint (axes and floor grid) draws itself first, then the pieces part.
+    const lead = s.name === 'decompose' && !still ? 1200 : 0, delay = n => lead + s.delay(n);
+    const last = Math.max(...cubes.map((c, n) => delay(n)));
     const to = cubes.map((c, n) => {
       const [x, y, z] = s.at(n);
       return `translate3d(calc(var(--u) * ${x}), calc(var(--u) * ${-y}), calc(var(--u) * ${z}))`;
@@ -317,10 +319,10 @@ const startCubes = () => {
       root.classList.add('ready');
     }
     cubes.forEach((c, n) => {
-      c.style.setProperty('--delay', s.delay(n) + 'ms'); // read only by the animating rule, so the first paint is instant
+      c.style.setProperty('--delay', delay(n) + 'ms'); // read only by the animating rule, so the first paint is instant
       c.style.transform = to[n];
       const b = s.at(n);
-      if (root.classList.contains('ready') && !still) arc(c, at[n], b, s.delay(n));
+      if (root.classList.contains('ready') && !still) arc(c, at[n], b, delay(n));
       at[n] = b;
     });
     // Once everything has landed: the black box closes, or the labels come up.
