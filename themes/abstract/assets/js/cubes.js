@@ -364,9 +364,8 @@ const startCubes = () => {
   for (let cx = -5; cx <= 5; cx++) for (let cy = -4; cy <= 4; cy++) if (cx % 3 || cy % 3)
     for (let k = 0; k * L < FAR + NEAR; k++) rooms.push({ x: cx * L, y: cy * L, z0: k * L });
   const RAIL = L - 1.5; // the corridor's inner walls: rails run along its four inner edges, rings of light along the rails
-  let sky, drawing = 0, enterAt = 0, leaveAt = 0, waves = [], lastRing = 0, flown = 0, flownAtLeave = 0;
+  let sky, drawing = 0, enterAt = 0, leaveAt = 0, waves = [], lastRing = 0, fadeAtLeave = 1;
   const clamp = v => Math.min(1, Math.max(0, v)); // and ease(), from the arcs above
-  const FLY = 16; // how far the view travels forward, through the block and into the corridor (cube sizes)
   const emit = now => { if (now - lastRing > 300) { lastRing = now; waves.push(now); } };
   document.addEventListener('music-hit', () => { if (stage.dataset.phase === 'tesseract') emit(performance.now()); }, on);
   const drawSky = now => {
@@ -376,16 +375,13 @@ const startCubes = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     const open = stage.dataset.phase === 'tesseract';
-    if (!open && !leaveAt) { leaveAt = now; flownAtLeave = flown; }
-    if (!open && now - leaveAt > 2400) { // folded away, and back in front of the block
-      drawing = 0; scene.style.translate = ''; root.style.removeProperty('--fade');
-      return;
-    }
-    // One camera for both: first the block copies itself out into the space,
-    // then the view flies forward through it into the corridor. On leaving, back out.
-    flown = open ? FLY * ease(clamp((now - enterAt - 1600) / 3400)) : flownAtLeave * (1 - ease(clamp((now - leaveAt) / 2200)));
-    scene.style.translate = `0 0 ${(flown * parseFloat(root.style.getPropertyValue('--u'))).toFixed(1)}px`;
-    root.style.setProperty('--fade', (1 - clamp((flown - 7) / 4)).toFixed(3)); // the block fades as the view reaches it
+    // The block copies itself out into the space; once the copies have settled it
+    // dissolves where it stands, leaving only the space. On leaving it comes back
+    // as the copies stream into it.
+    const fade = open ? 1 - ease(clamp((now - enterAt - 2400) / 1800)) : fadeAtLeave + (1 - fadeAtLeave) * ease(clamp((now - leaveAt - 600) / 1400));
+    if (!open && !leaveAt) { leaveAt = now; fadeAtLeave = parseFloat(root.style.getPropertyValue('--fade')) || 0; }
+    if (!open && now - leaveAt > 2400) { drawing = 0; root.style.removeProperty('--fade'); return; } // folded away, the block back
+    root.style.setProperty('--fade', fade.toFixed(3));
     const u = parseFloat(root.style.getPropertyValue('--u')), d = 13 * u, near = d - u / 2; // #cubes perspective
     // The view: looking slightly down the corridor, swaying slowly to show the corridors beside it.
     const tx = -0.12 + (still ? 0 : 0.05 * Math.sin(now / 11000)), ty = still ? 0 : 0.22 * Math.sin(now / 9000);
@@ -400,7 +396,8 @@ const startCubes = () => {
       to.lineTo(w / 2 + q[0] * kq, h / 2 + q[1] * kq);
     };
     const depth = z => Math.min(1, Math.max(0, (z + FAR) / FAR)) ** 2 * Math.min(1, Math.max(0, (NEAR - 3 - z) / 8)) ** 1.5; // dark far away, dissolving well before it reaches you
-    const shift = ((still ? 0 : now / 1000 * GLIDE) + flown) % L;
+    const s0 = (now - enterAt) / 1000 - 3; // the space starts to flow as the block dissolves, easing up to speed
+    const shift = still || s0 <= 0 ? 0 : (GLIDE * (s0 - 1 + Math.exp(-s0))) % L;
     // Unfolding: a room appears some time after entering, later the farther it is from the block; on leaving, the farthest go first.
     // Copying: each room leaves the block and travels out to its place, the nearest first,
     // rippling out to the farthest. On leaving, they stream back into the block.
@@ -411,8 +408,8 @@ const startCubes = () => {
     for (const r of rooms) {
       const z = NEAR - ((r.z0 + shift) % (FAR + NEAR)); // flowing towards the viewer, wrapping unseen at the far end
       const dist = Math.hypot(r.x, r.y, 13 - z);
-      const t = grown(Math.hypot(r.x, r.y, z - flown)); // the block sits at z = flown, the view having moved
-      const ox = r.x * t, oy = r.y * t, oz = flown + (z - flown) * t; // on its way out of the block
+      const t = grown(Math.hypot(r.x, r.y, z)); // distance from the block
+      const ox = r.x * t, oy = r.y * t, oz = z * t; // on its way out of the block
       const a = 0.8 * Math.exp(-(dist - 8) / HAZE) * Math.min(1, Math.max(0, (NEAR - 3 - oz) / 8)) ** 1.5 * Math.sqrt(t);
       if (a < 0.035) continue; // too faint to see: skip (most of the far haze)
       const c = V(ox, oy, oz), k = d / (d - c[2]); // off screen: skip
@@ -429,7 +426,7 @@ const startCubes = () => {
     // Rails along the corridor's inner edges, in bands so they fade with depth.
     g.lineWidth = 1;
     for (let z = -FAR; z < NEAR; z += 6) {
-      const a = 0.35 * depth(z + 3) * grown(Math.abs(z + 3 - flown));
+      const a = 0.35 * depth(z + 3) * grown(Math.abs(z + 3));
       if (a < 0.01) continue;
       g.strokeStyle = `rgb(255 255 255 / ${a.toFixed(3)})`;
       g.beginPath();
@@ -441,7 +438,7 @@ const startCubes = () => {
     waves = waves.filter(t => now - t < 9000);
     g.globalCompositeOperation = 'lighter';
     for (const t of waves) for (const dir of [-1, 1]) {
-      const z = flown + dir * 6 * (now - t) / 1000; // from the block, cube sizes a second
+      const z = dir * 6 * (now - t) / 1000; // from the block, cube sizes a second
       const a = depth(z) * (1 - (now - t) / 9000) * (open ? 1 : Math.max(0, 1 - (now - leaveAt) / 600));
       if (a < 0.01) continue;
       const sq = [[-RAIL, -RAIL], [RAIL, -RAIL], [RAIL, RAIL], [-RAIL, RAIL]].map(([x, y]) => V(x, y, z));
