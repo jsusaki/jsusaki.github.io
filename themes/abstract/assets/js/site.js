@@ -1,19 +1,50 @@
 // Small effects on every page.
 (() => {
-  // Page titles decode from noise into their text, left to right (~0.4 s):
-  // a small black box becoming a white box. Skipped under reduced motion.
-  const h = document.querySelector('.page-title');
-  if (h && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const text = h.textContent, noise = '01#/_';
+  // Decode: text resolves from noise into itself, left to right, in `ms`:
+  // a small black box becoming a white box. Works on the element's text nodes,
+  // so markup inside (a <small> label) is kept. Skipped under reduced motion.
+  //   page title       on load (~0.4 s)
+  //   section headings as each scrolls into view, once (~0.3 s)
+  //   navigation       on hover or keyboard focus (~0.25 s): site title, menu,
+  //                    switches, table of contents, lists, cards, prev/next, footer
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const decode = (el, ms) => {
+    if (still || !el || el.dataset.decoding) return;
+    el.dataset.decoding = '';
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode()) nodes.push([walker.currentNode, walker.currentNode.data]);
+    const length = nodes.reduce((sum, [, text]) => sum + text.length, 0);
     let t = 0;
     const tick = () => {
       const done = t / 2; // two frames per settled character
-      h.textContent = [...text].map((c, n) => n < done || c === ' ' ? c : noise[(Math.random() * 5) | 0]).join('');
-      if (done < text.length) { t++; setTimeout(tick, 400 / (text.length * 2)); }
+      let n = 0;
+      for (const [node, text] of nodes)
+        node.data = [...text].map(c => n++ < done || /\s/.test(c) ? c : '01#/_'[(Math.random() * 5) | 0]).join('');
+      if (done < length) { t++; setTimeout(tick, ms / (length * 2)); }
+      else delete el.dataset.decoding;
     };
-    h.setAttribute('aria-label', text); // screen readers get the real title at once
     tick();
-  }
+  };
+
+  const h = document.querySelector('.page-title');
+  if (h) { h.setAttribute('aria-label', h.textContent); decode(h, 400); } // screen readers get the real title at once
+
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { seen.unobserve(e.target); decode(e.target, 300); }
+  }), { threshold: 1 });
+  document.querySelectorAll('.content :is(h2, h3), h2.label').forEach(el => {
+    el.setAttribute('aria-label', el.textContent);
+    seen.observe(el);
+  });
+
+  const nav = '.site-title, .menu a, .switches button, .toc a, .entries a, .card, .prev-next a, .site-footer a, .pagination a';
+  const onPoint = e => {
+    const el = e.target.closest?.(nav);
+    if (!el || el.contains(e.relatedTarget)) return; // still inside: no restart
+    decode(el.matches('.card') ? el.querySelector('strong') : el, 250); // a card decodes its title only
+  };
+  document.addEventListener('pointerover', onPoint);
+  document.addEventListener('focusin', onPoint);
 
   // Music: femto's glitch_synth_master, looped. The switch is in the header;
   // while it is on, the music carries on from page to page (state and position
