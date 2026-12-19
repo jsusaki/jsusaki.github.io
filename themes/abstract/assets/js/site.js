@@ -53,16 +53,6 @@
   document.addEventListener('pointerover', onPoint);
   document.addEventListener('focusin', onPoint);
 
-  // Reading progress on posts: the bar of bits along the top (main.css) fills as you read.
-  const read = () => {
-    const bar = document.querySelector('.progress');
-    if (!bar) return;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.setProperty('--read', max > 0 ? scrollY / max : 1);
-  };
-  addEventListener('scroll', read, { passive: true });
-  addEventListener('resize', read);
-
   // Pixel reveal: an image resolves from coarse blocks to sharp as it scrolls in
   // (~0.4 s), the picture version of the decode. A canvas stands in for it
   // meanwhile, at its exact size, so nothing on the page moves.
@@ -103,7 +93,6 @@
       el.setAttribute('aria-label', el.textContent);
       seen.observe(el);
     });
-    read();
     if (!still) document.querySelectorAll('.content img, .card img').forEach(img => {
       img.style.visibility = 'hidden'; // until its reveal starts: no sharp flash first
       shown.observe(img);
