@@ -88,6 +88,18 @@ a:is(:hover, :focus-visible) { color: var(--hi); outline: none; }
 }
 .site-footer { color: var(--muted); padding: 4rem 1.5rem 1.5rem; }
 
+/* Waveform: a hairline trace of the music along the header's lower edge, only while it plays. */
+.wave { position: absolute; left: 0; bottom: -14px; width: 100%; height: 28px; pointer-events: none; opacity: 0; transition: opacity .8s; }
+.wave.on { opacity: 1; }
+
+/* Reading progress on posts: a row of bits along the top edge, filling bar by whole bar. */
+.progress {
+  position: fixed; top: 0; left: 0; z-index: 4;
+  height: 6px;
+  width: round(down, calc(var(--read, 0) * 100%), 6px);
+  background: repeating-linear-gradient(90deg, var(--fg) 0 2px, transparent 2px 6px);
+}
+
 /* Headings: one weight, size and light carry the hierarchy. */
 h1, h2, h3, h4, h5, h6 { color: var(--hi); font-weight: normal; line-height: 1.3; margin: 2.5em 0 .6em; }
 h2 { font-size: 1.3em; }

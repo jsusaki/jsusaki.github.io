@@ -46,6 +46,54 @@
   document.addEventListener('pointerover', onPoint);
   document.addEventListener('focusin', onPoint);
 
+  // Reading progress on posts: the bar of bits along the top (main.css) fills as you read.
+  const bar = document.querySelector('.progress');
+  if (bar) {
+    const read = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.setProperty('--read', max > 0 ? scrollY / max : 1);
+    };
+    addEventListener('scroll', read, { passive: true });
+    addEventListener('resize', read);
+    read();
+  }
+
+  // Pixel reveal: an image resolves from coarse blocks to sharp as it scrolls in
+  // (~0.4 s), the picture version of the decode. A canvas stands in for it
+  // meanwhile, at its exact size, so nothing on the page moves.
+  const reveal = async img => {
+    try { await img.decode(); } catch { img.style.visibility = ''; return; }
+    const r = img.getBoundingClientRect(), dpr = devicePixelRatio, look = getComputedStyle(img);
+    const c = document.createElement('canvas'), small = document.createElement('canvas');
+    c.width = r.width * dpr; c.height = r.height * dpr;
+    Object.assign(c.style, { display: 'block', width: r.width + 'px', height: r.height + 'px', filter: look.filter, margin: look.margin });
+    const g = c.getContext('2d'), sg = small.getContext('2d');
+    // object-fit: cover (cards) shows the middle of the image: draw that part only
+    const scale = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight);
+    const sw = r.width / scale, sh = r.height / scale, sx = (img.naturalWidth - sw) / 2, sy = (img.naturalHeight - sh) / 2;
+    img.before(c);
+    img.style.display = 'none';
+    img.style.visibility = '';
+    for (const block of [48, 24, 12, 6, 3]) {
+      small.width = Math.ceil(r.width / block); small.height = Math.ceil(r.height / block);
+      sg.drawImage(img, sx, sy, sw, sh, 0, 0, small.width, small.height);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(small, 0, 0, c.width, c.height);
+      await new Promise(done => setTimeout(done, 80));
+    }
+    c.remove();
+    img.style.display = '';
+  };
+  if (!still) {
+    const shown = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { shown.unobserve(e.target); reveal(e.target); }
+    }), { threshold: .25 });
+    document.querySelectorAll('.content img, .card img').forEach(img => {
+      img.style.visibility = 'hidden'; // until its reveal starts: no sharp flash first
+      shown.observe(img);
+    });
+  }
+
   // Music: femto's glitch_synth_master, looped. The switch is in the header;
   // while it is on, the music carries on from page to page (state and position
   // kept for this visit). A browser may refuse to start sound on a new page
@@ -55,9 +103,25 @@
   const musicButton = document.querySelector('.music');
   let music = sessionStorage.getItem('music') === 'on';
   let audio, actx, meter, samples, level = 0, lastHit = 0;
+  const wave = document.querySelector('.wave'), pen = wave?.getContext('2d');
+  const drawWave = () => {
+    const dpr = devicePixelRatio, w = wave.clientWidth * dpr, h = wave.clientHeight * dpr;
+    if (wave.width !== w) wave.width = w;
+    if (wave.height !== h) wave.height = h;
+    pen.clearRect(0, 0, w, h);
+    pen.strokeStyle = 'rgb(237 237 237 / .55)';
+    pen.lineWidth = dpr;
+    pen.beginPath();
+    for (let x = 0; x <= w; x += 2 * dpr) {
+      const v = Math.max(-1, Math.min(1, samples[(x / w * (samples.length - 1)) | 0] * 2)); // x2: quiet passages still move
+      pen.lineTo(x, h / 2 - v * h / 2);
+    }
+    pen.stroke();
+  };
   const listen = now => {
-    if (audio.paused) return;
+    if (audio.paused) { wave?.classList.remove('on'); return; }
     meter.getFloatTimeDomainData(samples);
+    if (wave && !still) { wave.classList.add('on'); drawWave(); }
     const rms = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
     if (rms > 0.04 && rms > level * 1.8 && now - lastHit > 120) { lastHit = now; document.dispatchEvent(new Event('music-hit')); }
     level = level * 0.9 + rms * 0.1; // the recent level
