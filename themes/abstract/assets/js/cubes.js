@@ -23,10 +23,10 @@ const startCubes = () => {
   const root = document.getElementById('cubes');
   if (!stage || !root) return;
   const ac = new AbortController(), on = { signal: ac.signal }; // removes the page-wide listeners below
-  let stray, timer = null, quiet, reveal; // up here: the 404 page returns before the steps start, and teardown still reads it
+  let stray, timer = null, quiet, reveal, orbit = 0; // up here: the 404 page returns before the steps start, and teardown still reads it
   document.addEventListener('page-leave', () => {
     ac.abort();
-    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow); cancelAnimationFrame(fog); clearInterval(storm); cancelAnimationFrame(drawing); clearInterval(reveal); clearTimeout(quiet);
+    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow); cancelAnimationFrame(fog); clearInterval(storm); cancelAnimationFrame(drawing); clearInterval(reveal); clearTimeout(quiet); cancelAnimationFrame(orbit);
   }, on);
   let storm;
   const scene = root.querySelector('.scene');
@@ -128,7 +128,7 @@ const startCubes = () => {
     entropyV.textContent = f(entropy.toFixed(3));
     stage.style.setProperty('--entropy', entropy); // the meter
   };
-  const setPhase = name => { stage.dataset.phase = name; write(); };
+  const setPhase = name => { if (orbit && name !== 'whitebox') unturn(); stage.dataset.phase = name; write(); };
 
   // Data labels: set out clear of the ring, each joined to its piece by a line.
   // Wide stage: columns beside the ring (two staggered per side if there is room), sorted top to bottom.
@@ -204,8 +204,35 @@ const startCubes = () => {
     });
     follow = requestAnimationFrame(drawLines);
   };
+  // Known: once landed, the rings turn, the outer one way and the inner the other,
+  // easing up to speed; the labels glide after their pieces.
+  const SPIN = n => (n === CORE ? 0 : (n < CORE ? n : n - 1) < 16 ? 6 : -10); // degrees a second
+  let orbitAt = 0, laid = 0;
+  const turned = now => { const t = (now - orbitAt) / 1000; return t - 2 * (1 - Math.exp(-t / 2)); }; // seconds of full speed so far
+  const turnRings = now => {
+    const T = turned(now);
+    cubes.forEach((c, n) => {
+      if (!SPIN(n)) return;
+      const a = SPIN(n) * T * Math.PI / 180, [x, y, z] = ring(n);
+      at[n] = [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)]; // round the core, each piece kept square
+      c.style.transition = 'none';
+      c.style.transform = `translate3d(calc(var(--u) * ${at[n][0].toFixed(3)}), calc(var(--u) * ${-at[n][1]}), calc(var(--u) * ${at[n][2].toFixed(3)}))`;
+    });
+    if (now - laid > 1000) { // follow with the labels
+      laid = now;
+      tags.forEach(t => { t.style.transition = 'transform 1s cubic-bezier(.4, 0, .6, 1), opacity .8s'; });
+      layoutTags();
+    }
+    orbit = requestAnimationFrame(turnRings);
+  };
+  // Leaving: the pieces set off from where the turn has taken them.
+  const unturn = () => {
+    cancelAnimationFrame(orbit); orbit = 0;
+    cubes.forEach(c => { c.style.transition = ''; });
+  };
   const showTags = on => {
     armed = false;
+    if (on && !still && !orbit && stage.dataset.phase === 'whitebox') { orbitAt = laid = performance.now(); orbit = requestAnimationFrame(turnRings); }
     if (on && stage.classList.contains('read')) { // carried over: already in place
       tags.forEach(t => { t.style.transition = ''; });
       return;
