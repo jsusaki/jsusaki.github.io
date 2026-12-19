@@ -316,6 +316,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   border: 1px solid rgb(255 255 255 / .14);
   backface-visibility: hidden;
   transition: background-color 1.2s, border-color 1.2s, box-shadow 1.2s;
+  filter: brightness(var(--haze, 1)); /* depth haze: far pieces sink into the dark (cubes.js) */
 }
 #cubes i:nth-child(3), #cubes i:nth-child(4) { background: #161616; }
 #cubes i:nth-child(5) { background: #3a3a3a; }
@@ -331,6 +332,49 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   border-color: var(--hi);
   box-shadow: 0 0 calc(var(--u) * .5) rgb(255 255 255 / .3);
 }
+
+/* Floor, below the pieces: a faint pool of light with the cube's shadow in it,
+   and (open box only) a grid. A flat plane in the 3D scene, so its layers
+   never fight for depth. The shadow is tight and dark under the closed block,
+   and spreads and thins as the pieces move apart. */
+#cubes .floor {
+  position: absolute;
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+  margin: calc(var(--u) * -7);
+  transform: translateY(calc(var(--u) * 2.9)) rotateX(90deg);
+}
+#cubes .floor span { position: absolute; inset: 0; transition: transform 1.8s cubic-bezier(.65, 0, .35, 1), opacity 1.8s; }
+#cubes .floor .pool { background: radial-gradient(closest-side, rgb(255 255 255 / .06), transparent); opacity: .7; }
+#cubes .floor .grid {
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / .14) 0 1px, transparent 1px var(--u)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .14) 0 1px, transparent 1px var(--u));
+  -webkit-mask: radial-gradient(closest-side, #000 35%, transparent);
+  mask: radial-gradient(closest-side, #000 35%, transparent);
+  opacity: 0;
+}
+#cubes .floor .shade { background: radial-gradient(closest-side, rgb(0 0 0 / .95), rgb(0 0 0 / .6) 45%, transparent); transform: scale(.3); }
+.stage[data-phase="decompose"] #cubes .floor .shade { transform: scale(.5); opacity: .7; }
+.stage[data-phase="whitebox"] #cubes .floor .shade { transform: scale(.66); opacity: .45; }
+.stage:not([data-phase="blackbox"]) #cubes .floor .pool { opacity: 1; } /* the lit core brightens the floor */
+.stage:not([data-phase="blackbox"]) #cubes .floor .grid { opacity: 1; }
+
+/* Blueprint axes through the core, with a tick per cube size (open box only). */
+#cubes .axis {
+  position: absolute;
+  width: calc(var(--u) * 9);
+  height: 7px;
+  margin: -3.5px 0 0 calc(var(--u) * -4.5);
+  background:
+    linear-gradient(transparent 3px, rgb(255 255 255 / .3) 3px 4px, transparent 4px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .3) 0 1px, transparent 1px var(--u)) calc(var(--u) / 2) 0;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+#cubes .axis.y { transform: rotateZ(90deg); }
+#cubes .axis.z { transform: rotateY(90deg); }
+.stage:not([data-phase="blackbox"]) #cubes .axis { opacity: 1; }
 
 /* Glitch (driven by cubes.js): the rendered image is torn into horizontal bands
    shifted sideways by the #tear SVG filter, sometimes stretched. No easing:

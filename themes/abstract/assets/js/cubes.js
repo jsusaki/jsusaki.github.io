@@ -1,7 +1,8 @@
 // Home page animation: learning by reverse engineering.
 //   unknown    - a solid, opaque 3x3x3 block (a black box)
-//   decompose  - taken apart layer by layer; pieces turn to outlines and
-//                the hidden centre piece (the core) appears
+//   decompose  - taken apart in a ripple from the centre outward; pieces turn
+//                to outlines and the hidden centre piece (the core) appears;
+//                a blueprint (floor grid and axes) fades in
 //   known      - every part (a white box) laid out around the lit core; here and at the end of
 //                decompose each piece is labelled with
 //                its data (index and binary): what was hidden is now readable
@@ -22,7 +23,7 @@ const startCubes = () => {
   let stray;
   document.addEventListener('page-leave', () => {
     ac.abort();
-    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow);
+    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow); cancelAnimationFrame(fog);
   }, on);
   const scene = root.querySelector('.scene');
   const tagLayer = root.querySelector('.tags');
@@ -76,6 +77,15 @@ const startCubes = () => {
     leaders.push(line);
   }
 
+  // Floor and blueprint (main.css): below the pieces, a faint pool of light
+  // with the cube's shadow in it, and a grid; through the core, three axes
+  // with a tick per cube size. They turn with the pieces. The grid and axes
+  // show only while the box is open.
+  const floor = document.createElement('div');
+  floor.className = 'floor';
+  floor.innerHTML = '<span class="pool"></span><span class="grid"></span><span class="shade"></span>';
+  scene.append(floor, ...['x', 'y', 'z'].map(a => Object.assign(document.createElement('div'), { className: 'axis ' + a })));
+
   // White box: the 26 outer pieces on two rings around the core.
   const rings = [];
   for (let m = 0; m < 26; m++) {
@@ -89,8 +99,9 @@ const startCubes = () => {
   const block = n => [1 - i(n), 1 - j(n), 1 - k(n)];
   const steps = [
     { name: 'blackbox', at: block, delay: n => (2 - j(n)) * 300 + (k(n) * 3 + i(n)) * 25 },
-    { name: 'decompose', at: n => block(n).map(v => v * 2.2), delay: n => j(n) * 400 + (k(n) * 3 + i(n)) * 30 },
-    { name: 'whitebox', at: ring, delay: n => n * 35 },
+    // Opening ripples outward from the core: the further a piece sits from it, the later it moves.
+    { name: 'decompose', at: n => block(n).map(v => v * 2.2), delay: n => Math.hypot(...block(n)) * 380 + (n % 9) * 18 },
+    { name: 'whitebox', at: ring, delay: n => Math.hypot(...block(n)) * 380 + (n % 9) * 18 },
   ];
 
   // Entropy: 0 on arrival, up to 1; each recompose adds a little.
@@ -125,7 +136,7 @@ const startCubes = () => {
     const base = root.getBoundingClientRect();
     const W = base.width, H = stage.querySelector('.readout').offsetTop - 2 * PAD; // usable height: down to the readout
     const pts = cubes.map(c => centre(c, base));
-    const faces = [...scene.querySelectorAll('i')].map(f => centre(f, base)); // the ring's full extent, faces included
+    const faces = [...scene.querySelectorAll('.cube i')].map(f => centre(f, base)); // the ring's full extent, faces included
     const box = { l: Math.min(...faces.map(p => p.l)), r: Math.max(...faces.map(p => p.r)), t: Math.min(...faces.map(p => p.t)), b: Math.max(...faces.map(p => p.b)) };
     const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
     const lw = Math.max(...tags.map(t => t.offsetWidth)), lh = tags[0].offsetHeight;
@@ -231,6 +242,42 @@ const startCubes = () => {
 
   document.addEventListener('music-hit', glitch, on);
 
+  // Arcs: the transition carries each piece in a straight line; on top of it a
+  // bow (the translate property, which adds to the transform) swells and
+  // returns to zero over the same move, bending the path into a curve that
+  // bulges away from the core. In step with the transition's easing.
+  const at = cubes.map((c, n) => block(n)); // where each piece is headed, in cube sizes
+  const ease = t => (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2); // about cubic-bezier(.65, 0, .35, 1)
+  const arc = (c, a, b, delay) => {
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    if (d < .01) return;
+    let mid = a.map((v, x) => (v + b[x]) / 2), len = Math.hypot(...mid);
+    if (len < .3) { mid = [0, 1, 0]; len = 1; } // passing through the centre: bow upward
+    const u = parseFloat(root.style.getPropertyValue('--u'));
+    const bow = mid.map(v => v / len * d * .35 * u);
+    const frames = [];
+    for (let f = 0; f <= 16; f++) {
+      const w = Math.sin(Math.PI * ease(f / 16));
+      frames.push({ offset: f / 16, translate: `${(bow[0] * w).toFixed(2)}px ${(-bow[1] * w).toFixed(2)}px ${(bow[2] * w).toFixed(2)}px` });
+    }
+    c.animate(frames, { duration: MOVE, delay });
+  };
+
+  // Depth haze: pieces further from the viewer sink into the dark, as at the
+  // back of a dim room. Each frame, each piece's depth (after the slow turn and
+  // wherever it is in its move) sets its faces' brightness (main.css).
+  let fog;
+  const haze = () => {
+    const turn = new DOMMatrix(getComputedStyle(scene).transform);
+    const reach = 4 * parseFloat(root.style.getPropertyValue('--u')); // the white box's ring, about
+    cubes.forEach(c => {
+      const m = new DOMMatrix(getComputedStyle(c).transform);
+      const z = turn.transformPoint(new DOMPoint(m.m41, m.m42, m.m43)).z; // + is toward the viewer
+      c.style.setProperty('--haze', (0.3 + 0.7 * (Math.max(-1, Math.min(1, z / reach)) + 1) / 2).toFixed(3));
+    });
+    fog = requestAnimationFrame(haze);
+  };
+
   let step = 0, settle;
   const show = () => {
     const s = steps[step % steps.length];
@@ -263,6 +310,9 @@ const startCubes = () => {
     cubes.forEach((c, n) => {
       c.style.setProperty('--delay', s.delay(n) + 'ms'); // read only by the animating rule, so the first paint is instant
       c.style.transform = to[n];
+      const b = s.at(n);
+      if (root.classList.contains('ready') && !still) arc(c, at[n], b, s.delay(n));
+      at[n] = b;
     });
     // Once everything has landed: the black box closes, or the labels come up.
     if (recompose) settle = setTimeout(() => { setPhase('blackbox'); glitch(); }, last + MOVE);
@@ -274,6 +324,7 @@ const startCubes = () => {
   resize();
   addEventListener('resize', () => { resize(); if (stage.classList.contains('read')) layoutTags(); }, on);
   show();
+  haze();
 
   let timer = null;
   // Transitions switch on at the first move, so the page always opens on the still block.
