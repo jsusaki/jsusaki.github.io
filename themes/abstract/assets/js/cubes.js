@@ -23,10 +23,10 @@ const startCubes = () => {
   const root = document.getElementById('cubes');
   if (!stage || !root) return;
   const ac = new AbortController(), on = { signal: ac.signal }; // removes the page-wide listeners below
-  let stray, timer = null; // up here: the 404 page returns before the steps start, and teardown still reads it
+  let stray, timer = null, quiet, reveal; // up here: the 404 page returns before the steps start, and teardown still reads it
   document.addEventListener('page-leave', () => {
     ac.abort();
-    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow); cancelAnimationFrame(fog); clearInterval(storm); cancelAnimationFrame(drawing);
+    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow); cancelAnimationFrame(fog); clearInterval(storm); cancelAnimationFrame(drawing); clearInterval(reveal); clearTimeout(quiet);
   }, on);
   let storm;
   const scene = root.querySelector('.scene');
@@ -119,11 +119,12 @@ const startCubes = () => {
   const MOVE = 1800; // ms; matches the #cubes .cube transition in main.css
   const HOLD = 6500; // ms between steps
   const NAMES = { blackbox: ['01 / 04', 'unknown'], decompose: ['02 / 04', 'decompose'], whitebox: ['03 / 04', 'known'], recompose: ['04 / 04', 'recompose'], heatdeath: ['-- / 04', 'heat death'], tesseract: ['∞ / 04', 'tesseract'], lost: ['?? / 04', 'not found'] };
+  let typing = null; // { text } while a secret word is being typed (the easter eggs, below)
   const write = (scrambled = false) => {
     const f = scrambled ? scramble : s => s;
     const [n, name] = NAMES[stage.dataset.phase];
     stepN.textContent = f(n);
-    stepV.textContent = f(name);
+    stepV.textContent = typing ? typing.text : f(name); // a secret word being typed holds the slot
     entropyV.textContent = f(entropy.toFixed(3));
     stage.style.setProperty('--entropy', entropy); // the meter
   };
@@ -467,19 +468,52 @@ const startCubes = () => {
 
   // Easter eggs, typed: "tesseract" opens the lattice; "entropy" jumps to
   // 1.000 and the image tears for three seconds, then settles back where it was.
+  // While a word is on its way, its letters appear in the readout's state slot
+  // ("ent_"); a wrong key clears them with a flicker. A finished word decodes
+  // there from noise, then takes effect. A pause of 3 s gives up.
+  const SECRETS = {
+    tesseract: () => { if (stage.dataset.phase !== 'tesseract') { tesseract(); if (timer) play(HOLD * 2); } },
+    entropy: () => {
+      if (storm || still) return;
+      const was = entropy, end = performance.now() + 3000;
+      entropy = 1;
+      storm = setInterval(() => {
+        if (performance.now() < end) return glitch();
+        clearInterval(storm); storm = 0;
+        entropy = was; write();
+      }, 160);
+    },
+  };
   let typed = '';
+  const shown = text => { typing = text == null ? null : { text }; write(); };
   addEventListener('keydown', e => {
-    if (e.target.closest?.('input, textarea, [contenteditable]') || e.key.length !== 1) return;
-    typed = (typed + e.key.toLowerCase()).slice(-9);
-    if (typed === 'tesseract' && stage.dataset.phase !== 'tesseract') { tesseract(); if (timer) play(HOLD * 2); }
-    if (!typed.endsWith('entropy') || storm || still) return;
-    const was = entropy, end = performance.now() + 3000;
-    entropy = 1;
-    storm = setInterval(() => {
-      if (performance.now() < end) return glitch();
-      clearInterval(storm); storm = 0;
-      entropy = was; write();
-    }, 160);
+    if (e.target.closest?.('input, textarea, [contenteditable]') || e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+    const c = e.key.toLowerCase(), words = Object.keys(SECRETS);
+    const fits = t => words.some(w => w.startsWith(t));
+    const next = fits(typed + c) ? typed + c : fits(c) ? c : '';
+    clearTimeout(quiet);
+    if (!next) { // a wrong key: flicker and clear
+      if (typed) { typed = ''; shown(stepV.textContent.replace(/./g, () => '01#/_'[(Math.random() * 5) | 0])); quiet = setTimeout(() => shown(null), 90); }
+      return;
+    }
+    typed = next;
+    if (!SECRETS[typed]) {
+      shown(typed + '_');
+      quiet = setTimeout(() => { typed = ''; shown(null); }, 3000);
+      return;
+    }
+    const word = typed; // complete: decode it in, then let it act
+    typed = '';
+    clearInterval(reveal);
+    let f = still ? 8 : 0;
+    const frame = () => {
+      shown([...word].map((ch, x) => (x < word.length * f / 8 ? ch : '01#/_'[(Math.random() * 5) | 0])).join(''));
+      if (f++ < 8) return;
+      clearInterval(reveal);
+      quiet = setTimeout(() => { shown(null); SECRETS[word](); }, 350);
+    };
+    frame();
+    if (!still) reveal = setInterval(frame, 45);
   }, on);
 
   // Transitions switch on at the first move, so the page always opens on the still block.
