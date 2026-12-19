@@ -107,19 +107,11 @@ th { color: var(--muted); font: 11px var(--mono); letter-spacing: .14em; text-tr
 /* Code: greys only. */
 code { font: .88em/1.6 var(--mono); }
 pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); }
-/* Code: VS Code's Dark+ colours. */
-.chroma { color: #d4d4d4; background: none; }
-.chroma :is(.n, .nv, .nl, .na) { color: #9cdcfe; }                                /* variables */
-.chroma :is(.k, .kn, .kp, .cp, .ow) { color: #c586c0; }                           /* control flow, #include */
-.chroma :is(.kd, .kr, .kt, .kc, .nb, .bp) { color: #569cd6; }                     /* storage, built-in types, true/false */
-.chroma :is(.nc, .nn, .nt) { color: #4ec9b0; }                                    /* classes, namespaces */
-.chroma :is(.nf, .fm, .nx, .nd) { color: #dcdcaa; }                               /* functions */
-.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .sh, .si, .sx, .sr, .s1, .ss, .cpf) { color: #ce9178; } /* strings */
-.chroma .se { color: #d7ba7d; }                                                   /* escapes */
-.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo) { color: #b5cea8; }                 /* numbers */
-.chroma .no { color: #4fc1ff; }                                                   /* constants */
-.chroma :is(.c, .ch, .cm, .c1, .cs) { color: #6a9955; }                           /* comments */
-.chroma :is(.o, .p) { color: #d4d4d4; }                                           /* operators, punctuation */
+/* Code colours: css/syntax.css, Chroma's github-dark style, regenerate with
+   hugo gen chromastyles --style=github-dark > themes/abstract/assets/css/syntax.css
+   Overrides: code sits on the page's own black, and comments stay upright. */
+.chroma { background: none; }
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf) { font-style: normal; }
 .invert pre { filter: hue-rotate(180deg); } /* keep the hues when the page is inverted */
 
 /* Table of contents: on wide screens, pinned just left of the text column;
