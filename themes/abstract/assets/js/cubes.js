@@ -596,6 +596,7 @@ const startCubes = () => {
     const phase = stage.dataset.phase;
     if (phase === 'tesseract') return HOLD * 2;
     if (phase === 'whitebox') return HOLD * 3; // known: time to watch the rings turn
+    if (steps[step % steps.length].name === 'decompose') return HOLD * 2; // the box opens in steps first: time to see it apart
     return steps[(step + 1) % steps.length].name === 'decompose' ? corner(HOLD) : HOLD;
   };
   const play = (wait = gap()) => {
