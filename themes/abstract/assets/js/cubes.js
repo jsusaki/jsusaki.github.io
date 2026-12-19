@@ -1,5 +1,7 @@
 // Home page animation: learning by reverse engineering.
 //   unknown    - a solid, opaque 3x3x3 block (a black box)
+// Once entropy reaches 1, the white box dissolves instead (heat death) and a
+// fresh block forms. Easter eggs: type "entropy"; hold Shift over the labels.
 //   decompose  - taken apart in a ripple from the centre outward; pieces turn
 //                to outlines and the hidden centre piece (the core) appears;
 //                a blueprint (floor grid and axes) fades in
@@ -23,8 +25,9 @@ const startCubes = () => {
   let stray;
   document.addEventListener('page-leave', () => {
     ac.abort();
-    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow); cancelAnimationFrame(fog);
+    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow); cancelAnimationFrame(fog); clearInterval(storm);
   }, on);
+  let storm;
   const scene = root.querySelector('.scene');
   const tagLayer = root.querySelector('.tags');
   const [stepN, stepV] = stage.querySelectorAll('.step span');
@@ -114,7 +117,7 @@ const startCubes = () => {
   // Readout and phase.
   const MOVE = 1800; // ms; matches the #cubes .cube transition in main.css
   const HOLD = 6500; // ms between steps
-  const NAMES = { blackbox: ['01 / 04', 'unknown'], decompose: ['02 / 04', 'decompose'], whitebox: ['03 / 04', 'known'], recompose: ['04 / 04', 'recompose'] };
+  const NAMES = { blackbox: ['01 / 04', 'unknown'], decompose: ['02 / 04', 'decompose'], whitebox: ['03 / 04', 'known'], recompose: ['04 / 04', 'recompose'], heatdeath: ['-- / 04', 'heat death'], lost: ['?? / 04', 'not found'] };
   const write = (scrambled = false) => {
     const f = scrambled ? scramble : s => s;
     const [n, name] = NAMES[stage.dataset.phase];
@@ -285,6 +288,7 @@ const startCubes = () => {
   const show = () => {
     const s = steps[step % steps.length];
     clearTimeout(settle);
+    quote(false);
     // From decompose to white box the labels stay up and travel with their pieces.
     const carry = s.name === 'whitebox' && stage.classList.contains('read');
     if (!carry) showTags(false);
@@ -326,12 +330,92 @@ const startCubes = () => {
   const resize = () => root.style.setProperty('--u', Math.min(root.clientHeight, root.clientWidth) / 9 + 'px');
   resize();
   addEventListener('resize', () => { resize(); if (stage.classList.contains('read')) layoutTags(); }, on);
+  // Scatter: every piece drifts off to a random place, unhurried. Heat death and the 404 page.
+  const scatter = () => {
+    cubes.forEach((c, n) => {
+      const b = [0, 0, 0].map(() => (Math.random() * 2 - 1) * 4), d = Math.random() * 3000;
+      c.style.setProperty('--delay', d + 'ms');
+      c.style.transform = `translate3d(calc(var(--u) * ${b[0]}), calc(var(--u) * ${-b[1]}), calc(var(--u) * ${b[2]}))`;
+      if (root.classList.contains('ready') && !still) arc(c, at[n], b, d);
+      at[n] = b;
+    });
+  };
+
+  // Easter egg, hold Shift while the labels are up: some of them spell out
+  // Feynman's last blackboard, top to bottom (the right-hand column if there is one).
+  const WORDS = ['what', 'I', 'cannot', 'create,', 'I', 'do', 'not', 'understand.', '- feynman'];
+  const quote = on => {
+    if (on === ('quoting' in stage.dataset)) return;
+    if (!on) {
+      delete stage.dataset.quoting;
+      tags.forEach(t => { t.textContent = t.dataset.text; t.classList.remove('word'); });
+      return;
+    }
+    if (!stage.classList.contains('read')) return;
+    stage.dataset.quoting = '';
+    const mid = root.getBoundingClientRect().left + root.clientWidth / 2;
+    const top = t => t.getBoundingClientRect().top;
+    let pick = tags.filter(t => t.getBoundingClientRect().left > mid);
+    if (pick.length < WORDS.length) pick = [...tags];
+    pick.sort((a, b) => top(a) - top(b) || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    WORDS.forEach((w, m) => {
+      const t = pick[Math.round(m * (pick.length - 1) / (WORDS.length - 1))];
+      t.textContent = w;
+      t.classList.add('word');
+    });
+    glitch();
+  };
+  tags.forEach(t => { t.dataset.text = t.textContent; });
+  addEventListener('keydown', e => { if (e.key === 'Shift' && !e.repeat) quote(true); }, on);
+  addEventListener('keyup', e => { if (e.key === 'Shift') quote(false); }, on);
+  addEventListener('blur', () => quote(false), on);
+
   show();
   haze();
 
+  // The 404 page: the cube is already broken, its labels corrupted for good.
+  if ('broken' in stage.dataset) {
+    entropy = 1;
+    scatter();
+    setPhase('lost');
+    tags.forEach(t => { t.textContent = t.dataset.text = scramble(t.dataset.text); });
+    requestAnimationFrame(() => showTags(true));
+    if (!still) {
+      document.addEventListener('music-hit', glitch, on);
+      stray = setInterval(() => { if (Math.random() < 0.5) glitch(); }, 1500);
+    }
+    return;
+  }
+
+  // Easter egg, type "entropy": it jumps to 1.000 and the image tears for three
+  // seconds, then settles back where it was.
+  let typed = '';
+  addEventListener('keydown', e => {
+    if (e.target.closest?.('input, textarea, [contenteditable]') || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-7);
+    if (typed !== 'entropy' || storm || still) return;
+    const was = entropy, end = performance.now() + 3000;
+    entropy = 1;
+    storm = setInterval(() => {
+      if (performance.now() < end) return glitch();
+      clearInterval(storm); storm = 0;
+      entropy = was; write();
+    }, 160);
+  }, on);
+
   let timer = null;
   // Transitions switch on at the first move, so the page always opens on the still block.
-  const next = () => { root.classList.add('ready'); step++; show(); glitch(); };
+  // Heat death: once entropy is full, the box does not close again. The pieces
+  // drift apart and the core goes out. On the next step a fresh block forms.
+  const next = () => {
+    root.classList.add('ready');
+    if (stage.dataset.phase === 'heatdeath') { step = 0; show(); entropy = 0; write(); return; }
+    if (entropy >= 1 && step % steps.length === steps.length - 1) {
+      clearTimeout(settle); showTags(false); scatter(); setPhase('heatdeath'); glitch();
+      return;
+    }
+    step++; show(); glitch();
+  };
   const pause = () => { clearTimeout(timer); timer = null; };
   const play = (wait = HOLD) => {
     pause();

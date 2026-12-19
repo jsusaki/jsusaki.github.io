@@ -235,6 +235,8 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 .tags span:nth-of-type(14) { color: var(--hi); } /* the core */
 .tags > * { opacity: 0; transition: opacity .8s; }
 .stage.read .tags > * { opacity: 1; }
+.stage[data-quoting] .tags > :not(.word) { opacity: .12; } /* Shift held: only the quote's words stay bright (cubes.js) */
+.tags .word { color: var(--hi); }
 
 /* Readout: an instrument strip centred under the cube, spanning the column.
    State on the left, the bit row in the middle (on the cube's axis), entropy
@@ -328,7 +330,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 #cubes i:nth-child(5) { background: #3a3a3a; }
 #cubes i:nth-child(6) { background: #0b0b0b; }
 /* White box (and on the way there and back): bare structure in hairlines; the core is the one light. */
-.stage:is([data-phase="decompose"], [data-phase="whitebox"], [data-phase="recompose"]) #cubes .cube:not(.core) i {
+.stage:not([data-phase="blackbox"]) #cubes .cube:not(.core) i {
   background: transparent;
   border-color: rgb(255 255 255 / .55);
   backface-visibility: visible;
@@ -338,6 +340,8 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   border-color: var(--hi);
   box-shadow: 0 0 calc(var(--u) * .5) rgb(255 255 255 / .3);
 }
+/* Heat death and the 404 page: the core has gone out. */
+.stage:is([data-phase="heatdeath"], [data-phase="lost"]) #cubes .core i { background: transparent; border-color: rgb(255 255 255 / .55); box-shadow: none; }
 
 /* Floor, below the pieces: a faint pool of light with the cube's shadow in it,
    and (open box only) a grid. A flat plane in the 3D scene, so its layers
@@ -362,7 +366,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 }
 #cubes .floor .shade { background: radial-gradient(closest-side, rgb(0 0 0 / .95), rgb(0 0 0 / .6) 45%, transparent); transform: scale(.3); }
 .stage[data-phase="decompose"] #cubes .floor .shade { transform: scale(.5); opacity: .7; }
-.stage[data-phase="whitebox"] #cubes .floor .shade { transform: scale(.66); opacity: .45; }
+.stage:is([data-phase="whitebox"], [data-phase="heatdeath"], [data-phase="lost"]) #cubes .floor .shade { transform: scale(.66); opacity: .45; }
 .stage:not([data-phase="blackbox"]) #cubes .floor .pool { opacity: 1; } /* the lit core brightens the floor */
 .stage:not([data-phase="blackbox"]) #cubes .floor .grid { opacity: 1; }
 

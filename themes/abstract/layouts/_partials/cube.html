@@ -1,0 +1,26 @@
+{{/* The cube. Context: true for the broken cube of the 404 page. */}}
+{{/* The cube and its readout. cubes.js builds the pieces, the data labels and the bit row. */}}
+<div class="stage"{{ if . }} data-broken{{ end }}>
+  <div id="cubes" aria-hidden="true">
+    <div class="scene"></div>
+    <div class="tags"></div>
+  </div>
+  {{/* Readout, centred under the cube: state | one bar per piece | entropy with a meter. */}}
+  <div class="readout" aria-hidden="true">
+    <span class="step"><span class="n"></span><span class="v"></span></span>
+    <span class="bits"></span>
+    <span class="entropy"><span class="n">entropy</span><span class="v"></span><i class="meter"></i></span>
+  </div>
+</div>
+{{/* The glitch: shifts the rendered image sideways in hard-edged horizontal bands.
+     cubes.js changes the band pattern (seed, band height) and shift (scale) every frame. */}}
+<svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+  <filter id="tear" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0 0.04" numOctaves="1" seed="1" result="noise"/>
+    <feComponentTransfer in="noise" result="bands">
+      <feFuncR type="discrete" tableValues="0.5 0.5 0 0.5 1 0.5 0.5 0.2 0.5 0.8 0.5"/>
+      <feFuncG type="discrete" tableValues="0.5"/>
+    </feComponentTransfer>
+    <feDisplacementMap in="SourceGraphic" in2="bands" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>

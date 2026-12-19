@@ -1,5 +1,19 @@
 // Small effects on every page.
 (() => {
+  // For whoever opens the developer tools: they are turning this page into a white box.
+  console.log(`%c
+     +--------+
+    /        /|
+   /        / |
+  +--------+  |
+  |        |  +
+  |  ????  | /
+  |        |/
+  +--------+
+
+  you are reverse engineering this page. welcome.
+  what I cannot create, I do not understand.
+`, 'font-family: monospace; color: #b4b4b4');
   // Decode: text resolves from noise into itself, left to right, in `ms`:
   // a small black box becoming a white box. Works on the element's text nodes,
   // so markup inside (a <small> label) is kept. Skipped under reduced motion.
