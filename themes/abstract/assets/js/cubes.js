@@ -47,6 +47,7 @@ const startCubes = () => {
   const moving = () => bits.some(b => b.classList.contains('move'));
   let armed = false; // labels are due as soon as the pieces stop moving
   const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  lines.innerHTML = '<defs><marker id="pin" viewBox="-2 -2 4 4" markerWidth="4" markerHeight="4" markerUnits="userSpaceOnUse"><circle r="2"/></marker></defs>'; // a dot where each line meets its piece
   tagLayer.append(lines);
   for (let n = 0; n < 27; n++) {
     const cube = document.createElement('div');
