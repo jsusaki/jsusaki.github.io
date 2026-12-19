@@ -72,7 +72,7 @@ for (s32 x = 0; x < FIRE_W; x++)
 
 ### 3. Render
 
-Each cell's heat is lookup in the palette and written to a framebuffer, which SDL uploads to a texture and scales up with nearest-neighbour filtering:
+Each cell's heat is looked up in the palette and written to a framebuffer, which SDL uploads to a texture and scales up with nearest-neighbour filtering:
 
 ```c
 for (s32 y = 0; y < FIRE_H; y++)

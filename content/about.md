@@ -6,7 +6,7 @@ aliases = ["/contact/"]
 My name is Jun. I'm a programmer with broad interests, primarily in brains, minds, machines and games.
 I find beauty in patterns, structures and functions, and I strive for elegance, which I think emerges from simplicity and efficiency.
 
-I think at the abstraction level of: computational cognitive scienc, artificial intelligence and systems neuroscience. 
+I think at the abstraction level of: computational cognitive science, artificial intelligence and systems neuroscience. 
 And I approach to domains through complex systems reference frame, using analysis, modeling, simulation, prediction and control. 
 Also, I like to think about how these domains can be applied to design game, compose music.
 
