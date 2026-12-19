@@ -352,13 +352,16 @@ const startCubes = () => {
   // block; on leaving, they fold back in, the farthest first.
   // Plain lines on one canvas behind the pieces, projected by hand: hundreds of
   // 3D planes would have to be depth-sorted every frame instead.
-  const L = 4.5, FAR = 64, NEAR = 9, GLIDE = 1.3; // room spacing, corridor reach (cube sizes), glide (cube sizes a second)
+  const L = 4.5, FAR = 110, NEAR = 9, GLIDE = 1.3, HAZE = 20; // room spacing, reach, glide (cube sizes a second), haze distance (all in cube sizes)
   const corners = [];
   for (const x of [-1.5, 1.5]) for (const y of [-1.5, 1.5]) for (const z of [-1.5, 1.5]) corners.push([x, y, z]);
   const edges = [];
   corners.forEach((p, m) => corners.forEach((q, n) => { if (n > m && p.filter((v, x) => v !== q[x]).length === 1) edges.push([m, n]); }));
-  const rooms = []; // eight columns of rooms around a hollow centre: the corridor the block floats in
-  for (const cx of [-1, 0, 1]) for (const cy of [-1, 0, 1]) if (cx || cy)
+  // Columns of rooms filling the space in every direction. Every third column
+  // across and every third up is left hollow: the corridor the block floats
+  // in, echoed beside, above and below it, receding without end.
+  const rooms = [];
+  for (let cx = -5; cx <= 5; cx++) for (let cy = -4; cy <= 4; cy++) if (cx % 3 || cy % 3)
     for (let k = 0; k * L < FAR + NEAR; k++) rooms.push({ x: cx * L, y: cy * L, z0: k * L });
   const RAIL = L - 1.5; // the corridor's inner walls: rails run along its four inner edges, rings of light along the rails
   let sky, drawing = 0, enterAt = 0, leaveAt = 0, waves = [], lastRing = 0;
@@ -374,34 +377,43 @@ const startCubes = () => {
     if (!open && !leaveAt) leaveAt = now;
     if (!open && now - leaveAt > 2200) { drawing = 0; return; } // folded away
     const u = parseFloat(root.style.getPropertyValue('--u')), d = 13 * u, near = d - u / 2; // #cubes perspective
-    // The view: looking slightly down the corridor, swaying a little.
-    const tx = -0.12, ty = still ? 0 : 0.1 * Math.sin(now / 7000);
+    // The view: looking slightly down the corridor, swaying slowly to show the corridors beside it.
+    const tx = -0.12 + (still ? 0 : 0.05 * Math.sin(now / 11000)), ty = still ? 0 : 0.22 * Math.sin(now / 9000);
     const cx = Math.cos(tx), sx = Math.sin(tx), cy = Math.cos(ty), sy = Math.sin(ty);
     const V = (x, y, z) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy; return [x1 * u, (y * cx - z1 * sx) * u, (y * sx + z1 * cx) * u]; };
-    const seg = (p, q) => { // a 3D segment onto the path, cut where it passes behind the viewer
+    const seg = (p, q, to = g) => { // a 3D segment onto a path, cut where it passes behind the viewer
       if (p[2] > near && q[2] > near) return;
       if (p[2] > near) [p, q] = [q, p];
       if (q[2] > near) { const t = (near - p[2]) / (q[2] - p[2]); q = p.map((v, x) => v + (q[x] - v) * t); }
       const kp = d / (d - p[2]), kq = d / (d - q[2]);
-      g.moveTo(w / 2 + p[0] * kp, h / 2 + p[1] * kp);
-      g.lineTo(w / 2 + q[0] * kq, h / 2 + q[1] * kq);
+      to.moveTo(w / 2 + p[0] * kp, h / 2 + p[1] * kp);
+      to.lineTo(w / 2 + q[0] * kq, h / 2 + q[1] * kq);
     };
     const depth = z => Math.min(1, Math.max(0, (z + FAR) / FAR)) ** 2 * Math.min(1, Math.max(0, (NEAR - 3 - z) / 8)) ** 1.5; // dark far away, dissolving well before it reaches you
     const shift = still ? 0 : (now / 1000 * GLIDE) % L;
-    // Unfolding: a room appears some time after entering, later the farther it is; on leaving, the farthest go first.
-    const shown = z => Math.min(1, Math.max(0, (now - enterAt - Math.abs(z) * 40) / 500))
-      * (open ? 1 : Math.min(1, Math.max(0, 1 - (now - leaveAt - (FAR - Math.abs(z)) * 22) / 400)));
+    // Unfolding: a room appears some time after entering, later the farther it is from the block; on leaving, the farthest go first.
+    const shown = r => Math.min(1, Math.max(0, (now - enterAt - r * 30) / 500))
+      * (open ? 1 : Math.min(1, Math.max(0, 1 - (now - leaveAt - (FAR - r) * 14) / 400)));
+    // Rooms go into 16 paths by brightness (one stroke each, whatever the count);
+    // brightness falls with true distance from the viewer, as in haze.
+    const paths = Array.from({ length: 16 }, () => new Path2D());
     for (const r of rooms) {
       const z = NEAR - ((r.z0 + shift) % (FAR + NEAR)); // flowing towards the viewer, wrapping unseen at the far end
-      const a = 0.5 * depth(z) * shown(z);
-      if (a < 0.01) continue;
-      const pts = corners.map(([x, y, c]) => V(r.x + x, r.y + y, z + c));
-      g.strokeStyle = `rgb(255 255 255 / ${a.toFixed(3)})`;
-      g.lineWidth = 0.6 + Math.min(1, Math.max(0, (z + 12) / 20)); // nearer, slightly heavier
-      g.beginPath();
-      for (const [m, n] of edges) seg(pts[m], pts[n]);
-      g.stroke();
+      const dist = Math.hypot(r.x, r.y, 13 - z);
+      const a = 0.8 * Math.exp(-(dist - 8) / HAZE) * Math.min(1, Math.max(0, (NEAR - 3 - z) / 8)) ** 1.5 * shown(Math.hypot(r.x, r.y, z));
+      if (a < 0.012) continue;
+      const c = V(r.x, r.y, z), k = d / (d - c[2]); // off screen: skip
+      if (c[2] < near && (Math.abs(c[0] * k) > w * 0.7 + 3 * u * k || Math.abs(c[1] * k) > h * 0.7 + 3 * u * k)) continue;
+      const pts = corners.map(([x, y, cz]) => V(r.x + x, r.y + y, z + cz));
+      const to = paths[Math.min(15, Math.round(Math.min(a, 0.55) / 0.55 * 15))];
+      for (const [m, n] of edges) seg(pts[m], pts[n], to);
     }
+    paths.forEach((path, b) => {
+      if (!b) return;
+      g.strokeStyle = `rgb(255 255 255 / ${(0.55 * b / 15).toFixed(3)})`;
+      g.lineWidth = 0.5 + b / 15; // brighter is nearer: slightly heavier
+      g.stroke(path);
+    });
     // Rails along the corridor's inner edges, in bands so they fade with depth.
     g.lineWidth = 1;
     for (let z = -FAR; z < NEAR; z += 6) {
