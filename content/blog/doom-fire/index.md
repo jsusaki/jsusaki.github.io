@@ -6,7 +6,7 @@ repo = "https://github.com/jsusaki/doom_fire"
 +++
 
 This is the fire in the title screen of PSX Doom. 
-It seems as a fluid dynamics, but it is a grid of bytes with one rule applied to every cell every frame. 
+It seems as if is a fluid simulation, but it is a grid of bytes with heat decay applied to every cell every frame. 
 This is implemented in C99 with [SDL3](https://wiki.libsdl.org/SDL3/FrontPage), following Fabien Sanglard's, [How DOOM fire was done](https://fabiensanglard.net/doom_fire_psx).
 
 ![Doom fire, scarlet rot palette](cover.gif)
