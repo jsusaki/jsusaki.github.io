@@ -204,25 +204,23 @@ const startCubes = () => {
     });
     follow = requestAnimationFrame(drawLines);
   };
-  // Known: once landed, the rings turn, the outer one way and the inner the other,
-  // easing up to speed; the labels glide after their pieces.
-  const SPIN = n => (n === CORE ? 0 : (n < CORE ? n : n - 1) < 16 ? 6 : -10); // degrees a second
-  let orbitAt = 0, laid = 0;
+  // Known: once landed, the rings turn like a gyroscope, the outer one way and the
+  // inner the other: round in their own plane, and that plane tilting through the
+  // vertical. Easing up to speed. The labels stay put; their lines follow.
+  const outer = n => (n < CORE ? n : n - 1) < 16;
+  const SPIN = n => (n === CORE ? 0 : outer(n) ? 6 : -10), TILT = n => (outer(n) ? 5 : -7); // degrees a second
+  let orbitAt = 0;
   const turned = now => { const t = (now - orbitAt) / 1000; return t - 2 * (1 - Math.exp(-t / 2)); }; // seconds of full speed so far
   const turnRings = now => {
     const T = turned(now);
     cubes.forEach((c, n) => {
       if (!SPIN(n)) return;
-      const a = SPIN(n) * T * Math.PI / 180, [x, y, z] = ring(n);
-      at[n] = [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)]; // round the core, each piece kept square
+      const a = SPIN(n) * T * Math.PI / 180, b = TILT(n) * T * Math.PI / 180, [x, y, z] = ring(n);
+      const sx = x * Math.cos(a) + z * Math.sin(a), sz = -x * Math.sin(a) + z * Math.cos(a); // round in the ring's plane
+      at[n] = [sx, y * Math.cos(b) - sz * Math.sin(b), y * Math.sin(b) + sz * Math.cos(b)]; // and the plane tilting; each piece kept square
       c.style.transition = 'none';
-      c.style.transform = `translate3d(calc(var(--u) * ${at[n][0].toFixed(3)}), calc(var(--u) * ${-at[n][1]}), calc(var(--u) * ${at[n][2].toFixed(3)}))`;
+      c.style.transform = `translate3d(calc(var(--u) * ${at[n][0].toFixed(3)}), calc(var(--u) * ${(-at[n][1]).toFixed(3)}), calc(var(--u) * ${at[n][2].toFixed(3)}))`;
     });
-    if (now - laid > 1000) { // follow with the labels
-      laid = now;
-      tags.forEach(t => { t.style.transition = 'transform 1s cubic-bezier(.4, 0, .6, 1), opacity .8s'; });
-      layoutTags();
-    }
     orbit = requestAnimationFrame(turnRings);
   };
   // Leaving: the pieces set off from where the turn has taken them.
@@ -232,7 +230,7 @@ const startCubes = () => {
   };
   const showTags = on => {
     armed = false;
-    if (on && !still && !orbit && stage.dataset.phase === 'whitebox') { orbitAt = laid = performance.now(); orbit = requestAnimationFrame(turnRings); }
+    if (on && !still && !orbit && stage.dataset.phase === 'whitebox') { orbitAt = performance.now(); orbit = requestAnimationFrame(turnRings); }
     if (on && stage.classList.contains('read')) { // carried over: already in place
       tags.forEach(t => { t.style.transition = ''; });
       return;
