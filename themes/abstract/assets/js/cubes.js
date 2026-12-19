@@ -401,7 +401,7 @@ const startCubes = () => {
       const z = NEAR - ((r.z0 + shift) % (FAR + NEAR)); // flowing towards the viewer, wrapping unseen at the far end
       const dist = Math.hypot(r.x, r.y, 13 - z);
       const a = 0.8 * Math.exp(-(dist - 8) / HAZE) * Math.min(1, Math.max(0, (NEAR - 3 - z) / 8)) ** 1.5 * shown(Math.hypot(r.x, r.y, z));
-      if (a < 0.012) continue;
+      if (a < 0.035) continue; // too faint to see: skip (most of the far haze)
       const c = V(r.x, r.y, z), k = d / (d - c[2]); // off screen: skip
       if (c[2] < near && (Math.abs(c[0] * k) > w * 0.7 + 3 * u * k || Math.abs(c[1] * k) > h * 0.7 + 3 * u * k)) continue;
       const pts = corners.map(([x, y, cz]) => V(r.x + x, r.y + y, z + cz));
@@ -409,7 +409,6 @@ const startCubes = () => {
       for (const [m, n] of edges) seg(pts[m], pts[n], to);
     }
     paths.forEach((path, b) => {
-      if (!b) return;
       g.strokeStyle = `rgb(255 255 255 / ${(0.55 * b / 15).toFixed(3)})`;
       g.lineWidth = 0.5 + b / 15; // brighter is nearer: slightly heavier
       g.stroke(path);
