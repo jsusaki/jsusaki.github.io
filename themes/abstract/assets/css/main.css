@@ -309,7 +309,8 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   background: #262626;
   border: 1px solid transparent; /* closed: one seamless block; the edges appear when it opens */
   backface-visibility: hidden;
-  transition: background-color 1.2s, border-color 1.2s, box-shadow 1.2s, opacity 1.4s;
+  transition: background-color 1.2s, border-color 1.2s, box-shadow 1.2s;
+  opacity: var(--fade, 1); /* tesseract: the view flies through the block (cubes.js) */
   filter: brightness(var(--haze, 1)); /* depth haze: far pieces sink into the dark (cubes.js) */
 }
 #cubes i:nth-child(3), #cubes i:nth-child(4) { background: #161616; }
@@ -382,12 +383,6 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
    drawn on a canvas behind the pieces (it unfolds and folds itself there).
    The floor and axes give way. */
 #cubes .lattice { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The block becomes the space: it swells towards the viewer, faster and
-   faster, as if flown into, while its outlines dissolve; on leaving it
-   condenses back out of the space and settles in its place. */
-#cubes .scene { transition: scale 2.2s cubic-bezier(.2, .7, .3, 1); }
-.stage[data-phase="tesseract"] #cubes .scene { scale: 7; transition: scale 2.6s cubic-bezier(.6, 0, .9, .4); }
-.stage[data-phase="tesseract"] #cubes .cube i { opacity: 0; transition-delay: 0s, 0s, 0s, .5s; }
 .stage[data-phase="tesseract"] #cubes .floor > :is(.pool, .grid, .shade) { opacity: 0; }
 .stage[data-phase="tesseract"] #cubes .axis { opacity: 0; }
 
