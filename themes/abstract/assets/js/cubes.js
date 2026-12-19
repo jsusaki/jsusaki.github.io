@@ -559,16 +559,24 @@ const startCubes = () => {
     step++; show(); glitch();
   };
   const pause = () => { clearTimeout(timer); timer = null; };
-  const play = (wait = HOLD) => {
+  // The box opens as the turning block shows a corner (every 45° + 90°n of its turn: isometric).
+  const turn = scene.getAnimations()[0];
+  const corner = after => {
+    const p = turn && turn.effect.getComputedTiming().progress; // how far round; none yet on the first frame, when it starts at its (negative) delay
+    const t = (p == null ? -parseFloat(getComputedStyle(scene).animationDelay) * 1000 : p * 120000) + after;
+    return after + ((15000 - t) % 30000 + 30000) % 30000;
+  };
+  const gap = () => (stage.dataset.phase === 'tesseract' ? HOLD * 2 : steps[(step + 1) % steps.length].name === 'decompose' ? corner(HOLD) : HOLD);
+  const play = (wait = gap()) => {
     pause();
-    timer = setTimeout(function tick() { next(); timer = setTimeout(tick, stage.dataset.phase === 'tesseract' ? HOLD * 2 : HOLD); }, wait);
+    timer = setTimeout(function tick() { next(); timer = setTimeout(tick, gap()); }, wait);
   };
   root.addEventListener('click', () => { next(); if (timer) play(); });
 
   if (still) return; // a still block; clicks still step
-  root.addEventListener('mouseenter', pause);
-  root.addEventListener('mouseleave', () => play());
-  play(3500);
+  root.addEventListener('mouseenter', () => { if (stage.dataset.phase !== 'blackbox') pause(); }); // a pointer resting on the closed block does not hold it shut
+  root.addEventListener('mouseleave', () => { if (!timer) play(); });
+  play(corner(1500));
   // Between steps, stray glitches: none at first, more as entropy accumulates.
   stray = setInterval(() => { if (Math.random() < entropy * 0.6) glitch(); }, 1500);
 };

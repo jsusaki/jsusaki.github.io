@@ -288,7 +288,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   top: 50%;
   transform-style: preserve-3d;
   transform: rotateX(-25deg) rotateY(-35deg);
-  animation: spin 120s linear infinite; /* a turn so slow it is felt more than seen */
+  animation: spin 120s linear -11.5s infinite; /* a turn so slow it is felt more than seen; it starts a little turned, so the first corner (45°, when the box opens) comes soon */
 }
 @keyframes spin {
   from { transform: rotateX(-25deg) rotateY(0); }
