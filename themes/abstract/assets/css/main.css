@@ -119,8 +119,8 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 .chroma :is(.o, .p) { color: #9c9c9c; }                                        /* operators, punctuation: recede */
 .invert pre { filter: hue-rotate(180deg); } /* keep the hues when the page is inverted */
 
-/* Table of contents: on wide screens, pinned just left of the text column,
-   entries aligned against the text like margin notes; hidden otherwise. */
+/* Table of contents: on wide screens, pinned just left of the text column;
+   the box hugs its widest entry, entries left-aligned and nested levels indented. Hidden otherwise. */
 .toc { display: none; }
 @media (min-width: 1300px) {
   .toc {
@@ -128,16 +128,16 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
     position: fixed;
     right: calc(50% + var(--measure) / 2 + 3rem);
     top: 30vh;
-    width: min(16rem, 50% - var(--measure) / 2 - 4.5rem);
+    width: max-content;
+    max-width: min(16rem, 50% - var(--measure) / 2 - 4.5rem);
     max-height: 60vh;
     overflow-y: auto;
     scrollbar-width: none;
     color: var(--muted);
     line-height: 2;
-    text-align: right;
   }
-  .toc ul { list-style: none; padding: 0 1.25em 0 0; margin: 0; }
-  .toc > nav > ul { padding-right: 0; }
+  .toc ul { list-style: none; padding: 0 0 0 1.25em; margin: 0; }
+  .toc > nav > ul { padding-left: 0; }
 }
 
 /* Project grid: covers sit in shadow, in greyscale, and surface when pointed at. */
