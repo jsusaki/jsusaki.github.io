@@ -392,7 +392,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 /* Glitch (driven by cubes.js): the rendered image is torn into horizontal bands
    shifted sideways by the #tear SVG filter, sometimes stretched. No easing:
    it cuts in and snaps back. */
-.dither #cubes { filter: url(#dither); } /* the header switch: the cube in 1-bit pixels (cube.html) */
+.dither #cubes { filter: url(#dither); } /* the header switch: the cube in 1-bit 2 px pixels (cube.html) */
 .stage.tear { filter: url(#tear); transform: scaleX(var(--stretch, 1)); }
 
 /* Between pages: the new page cuts in torn, in shifted bands, for a sixth of a
