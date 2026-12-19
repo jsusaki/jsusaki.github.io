@@ -5,11 +5,12 @@
     <a href="{{ .URL | relURL }}"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a>
     {{ end }}
   </nav>
-  {{/* Switches (site.js): music, glitch sfx, invert. Bright when on, dim when off; state carries from page to page. */}}
+  {{/* Switches (site.js): music, glitch sfx, invert, dither. Bright when on, dim when off; state carries from page to page. */}}
   <div class="switches">
     <button class="music" type="button" aria-pressed="false" data-src="{{ "audio/glitch_synth_master.mp3" | relURL }}">Music</button>
     <button class="sfx" type="button" aria-pressed="false">SFX</button>
     <button class="invert-switch" type="button" aria-pressed="false">Invert</button>
+    <button class="dither-switch" type="button" aria-pressed="false">Dither</button>
   </div>
   {{/* The music's waveform, drawn live by site.js while it plays. */}}
   <canvas class="wave" aria-hidden="true"></canvas>

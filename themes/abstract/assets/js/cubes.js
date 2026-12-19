@@ -30,7 +30,7 @@ const startCubes = () => {
   }, on);
   let storm;
   const scene = root.querySelector('.scene');
-  const tagLayer = root.querySelector('.tags');
+  const tagLayer = stage.querySelector('.tags');
   const [stepN, stepV] = stage.querySelectorAll('.step span');
   const entropyV = stage.querySelector('.entropy .v');
   const bitRow = stage.querySelector('.bits');

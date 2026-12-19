@@ -3,8 +3,8 @@
 <div class="stage"{{ if . }} data-broken{{ end }}>
   <div id="cubes" aria-hidden="true">
     <div class="scene"></div>
-    <div class="tags"></div>
   </div>
+  <div class="tags" aria-hidden="true"></div>{{/* over the cube, outside it: the dither filter leaves the labels legible */}}
   {{/* Readout, centred under the cube: state | one bar per piece | entropy with a meter. */}}
   <div class="readout" aria-hidden="true">
     <span class="step"><span class="n"></span><span class="v"></span></span>
@@ -22,5 +22,29 @@
       <feFuncG type="discrete" tableValues="0.5"/>
     </feComponentTransfer>
     <feDisplacementMap in="SourceGraphic" in2="bands" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  {{/* Dither (the header switch): the scene in 1-bit, 3 px pixels, ordered (Bayer 4x4) dithering.
+       Thicken (so hairlines survive), sample one pixel in each 3x3 block and spread it over the block,
+       take its brightness, and light the block where that beats the Bayer threshold at its place. */}}
+  <filter id="dither" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feFlood flood-color="#000" result="black"/>
+    <feMerge result="flat"><feMergeNode in="black"/><feMergeNode in="SourceGraphic"/></feMerge>
+    <feMorphology in="flat" operator="dilate" radius="1" result="thick"/>
+    <feFlood x="1" y="1" width="1" height="1" flood-color="#fff"/>
+    <feComposite width="3" height="3"/>
+    <feTile result="grid"/>
+    <feComposite in="thick" in2="grid" operator="in"/>
+    <feMorphology operator="dilate" radius="1"/>
+    <feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  0 0 0 0 1" result="lum"/>
+    <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='3' height='3' fill='rgb(8,8,8)'/%3E%3Crect x='3' y='0' width='3' height='3' fill='rgb(135,135,135)'/%3E%3Crect x='6' y='0' width='3' height='3' fill='rgb(40,40,40)'/%3E%3Crect x='9' y='0' width='3' height='3' fill='rgb(167,167,167)'/%3E%3Crect x='0' y='3' width='3' height='3' fill='rgb(199,199,199)'/%3E%3Crect x='3' y='3' width='3' height='3' fill='rgb(72,72,72)'/%3E%3Crect x='6' y='3' width='3' height='3' fill='rgb(231,231,231)'/%3E%3Crect x='9' y='3' width='3' height='3' fill='rgb(104,104,104)'/%3E%3Crect x='0' y='6' width='3' height='3' fill='rgb(56,56,56)'/%3E%3Crect x='3' y='6' width='3' height='3' fill='rgb(183,183,183)'/%3E%3Crect x='6' y='6' width='3' height='3' fill='rgb(24,24,24)'/%3E%3Crect x='9' y='6' width='3' height='3' fill='rgb(151,151,151)'/%3E%3Crect x='0' y='9' width='3' height='3' fill='rgb(247,247,247)'/%3E%3Crect x='3' y='9' width='3' height='3' fill='rgb(120,120,120)'/%3E%3Crect x='6' y='9' width='3' height='3' fill='rgb(215,215,215)'/%3E%3Crect x='9' y='9' width='3' height='3' fill='rgb(88,88,88)'/%3E%3C/svg%3E" x="0" y="0" width="12" height="12"/>
+    <feTile result="bayer"/>
+    <feComposite in="lum" in2="bayer" operator="arithmetic" k2="16" k3="-16" k4="1"/>
+    {{/* 16 (brightness - threshold) + 1, so alpha stays 1: lit only where it reaches 1 (the top band) */}}
+    <feComponentTransfer>
+      <feFuncR type="discrete" tableValues="0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.93"/>
+      <feFuncG type="discrete" tableValues="0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.93"/>
+      <feFuncB type="discrete" tableValues="0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.93"/>
+      <feFuncA type="linear" slope="0" intercept="1"/>
+    </feComponentTransfer>
   </filter>
 </svg>

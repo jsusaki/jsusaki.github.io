@@ -193,19 +193,17 @@
     addEventListener('pageshow', e => { if (e.persisted && music) startMusic(); }); // back/forward restore
   }
 
-  // Invert: the page as its negative (main.css). Applied before first paint by
-  // the inline script in head.html; the choice is kept in this browser.
-  const invertButton = document.querySelector('.invert-switch');
-  const showInvert = () => {
-    const on = document.documentElement.classList.contains('invert');
-    invertButton.setAttribute('aria-pressed', on);
-  };
-  if (invertButton) {
-    showInvert();
-    invertButton.addEventListener('click', () => {
-      const on = document.documentElement.classList.toggle('invert');
-      localStorage.setItem('invert', on ? 'on' : 'off');
-      showInvert();
+  // Invert (the page as its negative) and Dither (the cube in 1-bit pixels): classes
+  // on <html> (main.css), applied before first paint by the inline script in
+  // head.html; the choice is kept in this browser.
+  for (const k of ['invert', 'dither']) {
+    const button = document.querySelector(`.${k}-switch`);
+    if (!button) continue;
+    const show = () => button.setAttribute('aria-pressed', document.documentElement.classList.contains(k));
+    show();
+    button.addEventListener('click', () => {
+      localStorage.setItem(k, document.documentElement.classList.toggle(k) ? 'on' : 'off');
+      show();
     });
   }
 
