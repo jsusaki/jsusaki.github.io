@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The black box: the closed cube of the home page, lit faintly from above. -->
+  <path fill="#4a4a4a" d="M16 1 29 8.5 16 16 3 8.5z"/>
+  <path fill="#2a2a2a" d="M3 8.5 16 16v15L3 23.5z"/>
+  <path fill="#141414" d="M29 8.5v15L16 31V16z"/>
+</svg>
