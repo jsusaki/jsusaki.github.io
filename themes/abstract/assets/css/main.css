@@ -35,6 +35,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+main:focus { outline: none; } /* focused by the page swap (site.js), not by the visitor */
 main { flex: 1; width: min(100% - 3rem, var(--measure)); margin: 0 auto; }
 
 img { max-width: 100%; height: auto; }

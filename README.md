@@ -19,7 +19,7 @@ themes/abstract/                   the theme, edit freely
   layouts/single.html              posts/pages: title, date, tags, TOC, prev/next
   layouts/_partials/               head, header, footer, date, entries (dated list)
   assets/css/main.css              all styling (one file)
-  assets/js/cubes.js               home cube: unknown → decompose → known → recompose; glitch strength follows entropy; data labels, bit row, music hits trigger glitches (no libraries). Header switches for music (static/audio/glitch_synth_master.mp3, carries across pages), glitch sfx and invert (the page as its negative); titles decode, clicks hiss (site.js); page changes tear (main.css)
+  assets/js/cubes.js               home cube: unknown → decompose → known → recompose; glitch strength follows entropy; data labels, bit row, music hits trigger glitches (no libraries). Header switches for music (static/audio/glitch_synth_master.mp3, carries across pages), glitch sfx and invert (the page as its negative); titles decode, clicks hiss, pages swap in place so the music never stops (site.js); page changes tear (main.css)
 ```
 
 ## Everyday use

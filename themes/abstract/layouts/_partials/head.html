@@ -16,6 +16,7 @@
 {{ with resources.Get "js/site.js" | minify | fingerprint }}
 <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
 {{ end }}
-{{ if .IsHome }}{{ with resources.Get "js/cubes.js" | minify | fingerprint }}
+{{/* On every page: pages are swapped in place, so the home page's cube may arrive later. */}}
+{{ with resources.Get "js/cubes.js" | minify | fingerprint }}
 <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
-{{ end }}{{ end }}
+{{ end }}

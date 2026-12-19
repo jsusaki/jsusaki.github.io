@@ -12,10 +12,18 @@
 // When the music is on (site.js), each hit in it tears the image.
 // Pure CSS 3D: JS sets each cube's target and delay, CSS transitions animate.
 // Click to go to the next step; hovering pauses the loop.
-(() => {
+// Pages are swapped in place (site.js): this starts on every 'page' event that
+// brings the home page in, and stops everything of its own on 'page-leave'.
+const startCubes = () => {
   const stage = document.querySelector('.stage');
   const root = document.getElementById('cubes');
   if (!stage || !root) return;
+  const ac = new AbortController(), on = { signal: ac.signal }; // removes the page-wide listeners below
+  let stray;
+  document.addEventListener('page-leave', () => {
+    ac.abort();
+    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow);
+  }, on);
   const scene = root.querySelector('.scene');
   const tagLayer = root.querySelector('.tags');
   const [stepN, stepV] = stage.querySelectorAll('.step span');
@@ -221,7 +229,7 @@
     frame();
   };
 
-  document.addEventListener('music-hit', glitch);
+  document.addEventListener('music-hit', glitch, on);
 
   let step = 0, settle;
   const show = () => {
@@ -264,7 +272,7 @@
   // One cube = 1/9 of the band's shorter side, so every step fits on phones too.
   const resize = () => root.style.setProperty('--u', Math.min(root.clientHeight, root.clientWidth) / 9 + 'px');
   resize();
-  addEventListener('resize', () => { resize(); if (stage.classList.contains('read')) layoutTags(); });
+  addEventListener('resize', () => { resize(); if (stage.classList.contains('read')) layoutTags(); }, on);
   show();
 
   let timer = null;
@@ -282,5 +290,7 @@
   root.addEventListener('mouseleave', () => play());
   play(3500);
   // Between steps, stray glitches: none at first, more as entropy accumulates.
-  setInterval(() => { if (Math.random() < entropy * 0.6) glitch(); }, 1500);
-})();
+  stray = setInterval(() => { if (Math.random() < entropy * 0.6) glitch(); }, 1500);
+};
+startCubes();
+document.addEventListener('page', startCubes);

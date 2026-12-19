@@ -26,16 +26,9 @@
     tick();
   };
 
-  const h = document.querySelector('.page-title');
-  if (h) { h.setAttribute('aria-label', h.textContent); decode(h, 400); } // screen readers get the real title at once
-
   const seen = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { seen.unobserve(e.target); decode(e.target, 300); }
   }), { threshold: 1 });
-  document.querySelectorAll('.content :is(h2, h3), h2.label').forEach(el => {
-    el.setAttribute('aria-label', el.textContent);
-    seen.observe(el);
-  });
 
   const nav = '.site-title, .menu a, .switches button, .toc a, .entries a, .card, .prev-next a, .site-footer a, .pagination a';
   const onPoint = e => {
@@ -47,16 +40,14 @@
   document.addEventListener('focusin', onPoint);
 
   // Reading progress on posts: the bar of bits along the top (main.css) fills as you read.
-  const bar = document.querySelector('.progress');
-  if (bar) {
-    const read = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      bar.style.setProperty('--read', max > 0 ? scrollY / max : 1);
-    };
-    addEventListener('scroll', read, { passive: true });
-    addEventListener('resize', read);
-    read();
-  }
+  const read = () => {
+    const bar = document.querySelector('.progress');
+    if (!bar) return;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.setProperty('--read', max > 0 ? scrollY / max : 1);
+  };
+  addEventListener('scroll', read, { passive: true });
+  addEventListener('resize', read);
 
   // Pixel reveal: an image resolves from coarse blocks to sharp as it scrolls in
   // (~0.4 s), the picture version of the decode. A canvas stands in for it
@@ -84,15 +75,27 @@
     c.remove();
     img.style.display = '';
   };
-  if (!still) {
-    const shown = new IntersectionObserver(entries => entries.forEach(e => {
-      if (e.isIntersecting) { shown.unobserve(e.target); reveal(e.target); }
-    }), { threshold: .25 });
-    document.querySelectorAll('.content img, .card img').forEach(img => {
+  const shown = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { shown.unobserve(e.target); reveal(e.target); }
+  }), { threshold: .25 });
+
+  // Everything above that belongs to one page's content: run at load and again
+  // after each page swap (below).
+  const page = () => {
+    seen.disconnect(); shown.disconnect(); // the previous page's elements are gone
+    const h = document.querySelector('.page-title');
+    if (h) { h.setAttribute('aria-label', h.textContent); decode(h, 400); } // screen readers get the real title at once
+    document.querySelectorAll('.content :is(h2, h3), h2.label').forEach(el => {
+      el.setAttribute('aria-label', el.textContent);
+      seen.observe(el);
+    });
+    read();
+    if (!still) document.querySelectorAll('.content img, .card img').forEach(img => {
       img.style.visibility = 'hidden'; // until its reveal starts: no sharp flash first
       shown.observe(img);
     });
-  }
+  };
+  page();
 
   // Music: femto's glitch_synth_master, looped. The switch is in the header;
   // while it is on, the music carries on from page to page (state and position
@@ -234,15 +237,85 @@
     src.connect(gain).connect(ctx.destination);
     src.start();
   };
+  // Page swap: a link to another page of this site fetches that page and swaps
+  // in its content, while the header (and the music, its waveform, the
+  // switches) stays alive: no reload, so no gap in the music. The address bar,
+  // back/forward, the tab title and scroll positions work as usual; the page
+  // tears in with the same transition as a full load (main.css). Anything
+  // unexpected (an error, a non-page file, a new deploy with different
+  // stylesheets or scripts) falls back to an ordinary page load.
+  const assets = d => [...d.querySelectorAll('link[rel=stylesheet], script[src]')].map(e => e.getAttribute('href') || e.getAttribute('src')).join();
+  let navigating;
+  const go = async (url, push, y = 0) => {
+    const ticket = navigating = {};
+    let doc;
+    try {
+      const res = await fetch(url);
+      if (!res.ok || !res.headers.get('content-type')?.includes('text/html')) throw 0;
+      doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      if (assets(doc) !== assets(document) || !doc.getElementById('main')) throw 0;
+    } catch { location.href = url; return; }
+    if (ticket !== navigating) return; // a later click won
+    const swap = () => {
+      if (push) remember(); // before the new content can clamp the scroll
+      document.dispatchEvent(new Event('page-leave'));
+      document.getElementById('main').replaceWith(document.adoptNode(doc.getElementById('main')));
+      document.querySelector('.menu').replaceWith(document.adoptNode(doc.querySelector('.menu'))); // which item is current
+      document.body.className = doc.body.className;
+      document.title = doc.title;
+      onScreen = new URL(url).pathname;
+      if (push) { here = String(Math.random()); history.pushState({ id: here }, '', url); }
+      const hash = new URL(url).hash, anchor = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+      const place = () => anchor ? anchor.scrollIntoView() : scrollTo(0, y);
+      place();
+      const main = document.getElementById('main');
+      // Images without a set size are 0 px tall until loaded, so the page is still
+      // short: place again once they are in (or after a second at most).
+      if (anchor || y) Promise.race([
+        Promise.all([...main.querySelectorAll('img')].map(img => img.decode().catch(() => {}))),
+        new Promise(done => setTimeout(done, 1000)),
+      ]).then(() => { if (ticket === navigating) place(); });
+      main.tabIndex = -1;
+      main.focus({ preventScroll: true }); // keyboard and screen readers continue in the new content
+      page();
+      document.dispatchEvent(new Event('page'));
+    };
+    if (!document.startViewTransition || still) return swap();
+    const t = document.startViewTransition(swap);
+    t.ready.catch(() => {}); // skipped when another swap starts first: the swap still happens
+    t.finished.catch(() => {});
+  };
+  // Scroll positions, one per history entry (by id), recorded the moment a page
+  // is left and kept for this visit, so back and forward return to the same spot.
+  history.scrollRestoration = 'manual';
+  const spots = JSON.parse(sessionStorage.getItem('spots') || '{}');
+  let here = history.state?.id || String(Math.random()), onScreen = location.pathname; // the page on screen
+  history.replaceState({ id: here }, '');
+  const remember = () => { spots[here] = scrollY; sessionStorage.setItem('spots', JSON.stringify(spots)); };
+  addEventListener('pagehide', remember);
+  addEventListener('load', () => { if (spots[here]) scrollTo(0, spots[here]); }); // a reload, or a full load back
+  addEventListener('popstate', e => {
+    remember(); // the page on screen is still the one being left
+    here = e.state?.id || String(Math.random());
+    if (location.pathname === onScreen) { // only the #section changed: same page, just scroll
+      const anchor = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      return anchor ? anchor.scrollIntoView() : scrollTo(0, spots[here] || 0);
+    }
+    go(location.href, false, spots[here] || 0);
+  });
+
+  // Clicks on links (and the cube): the glitch sfx if on, then the swap for this
+  // site's pages. Other links load as usual; with sfx on, a plain click on one
+  // waits for the noise to play (120 ms) before leaving.
   document.addEventListener('click', e => {
     const target = e.target.closest('a[href], #cubes');
-    if (!target || !sfx) return;
-    burst();
+    if (!target) return;
+    if (sfx) burst();
     const plain = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
-    const samePage = target.hash && target.pathname === location.pathname;
-    if (target.tagName === 'A' && plain && !target.target && !target.hasAttribute('download') && !samePage) {
-      e.preventDefault();
-      setTimeout(() => { location.href = target.href; }, 120);
-    }
+    if (target.tagName !== 'A' || !plain || target.target || target.hasAttribute('download')) return;
+    if (target.hash && target.pathname === location.pathname && target.search === location.search) return; // an anchor on this page
+    const ours = target.origin === location.origin && target.pathname.endsWith('/'); // a page, not a file
+    if (ours) { e.preventDefault(); go(target.href, true); }
+    else if (sfx) { e.preventDefault(); setTimeout(() => { location.href = target.href; }, 120); }
   });
 })();
