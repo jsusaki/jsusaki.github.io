@@ -115,7 +115,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 .chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .sh, .si, .sx, .sr, .s1, .ss, .cpf) { color: #a9cf96; } /* strings: sage */
 .chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .kc, .se, .no) { color: #e8a582; } /* numbers, constants, escapes: peach */
 .chroma :is(.cp, .nd) { color: #e392a6; }                                      /* preprocessor, decorators: rose */
-.chroma :is(.c, .ch, .cm, .c1, .cs) { color: var(--muted); font-style: italic; } /* comments: dim */
+.chroma :is(.c, .ch, .cm, .c1, .cs) { color: var(--muted); } /* comments: dim */
 .chroma :is(.o, .p) { color: #9c9c9c; }                                        /* operators, punctuation: recede */
 .invert pre { filter: hue-rotate(180deg); } /* keep the hues when the page is inverted */
 
