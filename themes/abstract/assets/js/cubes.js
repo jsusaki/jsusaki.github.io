@@ -23,10 +23,10 @@ const startCubes = () => {
   const root = document.getElementById('cubes');
   if (!stage || !root) return;
   const ac = new AbortController(), on = { signal: ac.signal }; // removes the page-wide listeners below
-  let stray;
+  let stray, timer = null; // up here: the 404 page returns before the steps start, and teardown still reads it
   document.addEventListener('page-leave', () => {
     ac.abort();
-    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow); cancelAnimationFrame(fog); clearInterval(storm);
+    clearTimeout(timer); clearTimeout(settle); clearTimeout(mend); clearInterval(stray); cancelAnimationFrame(follow); cancelAnimationFrame(fog); clearInterval(storm); cancelAnimationFrame(drawing);
   }, on);
   let storm;
   const scene = root.querySelector('.scene');
@@ -347,30 +347,74 @@ const startCubes = () => {
   // an endless lattice: the same room repeated in every direction, fading
   // into the dark, crossed by beams of light that run off to infinity, with
   // pulses travelling along them. The view slowly falls inward (main.css).
-  // The lattice is built the first time it is needed.
-  let lattice;
+  // The lattice is plain lines on one canvas behind the pieces, projected each
+  // frame through the scene's own turn, scale and perspective: hundreds of
+  // overlapping 3D planes would have to be depth-sorted every frame instead.
+  const L = 4.5, R = [-2, -1, 0, 1, 2]; // room spacing and reach, in cube sizes
+  const rooms = [];
+  for (const a of R) for (const b of R.slice(1, 4)) for (const c of R)
+    if (a || b || c) rooms.push({ at: [a * L, b * L, c * L], a: 0.45 / (1 + Math.hypot(a, b, c)) }); // the centre room is the cube itself
+  const corners = [];
+  for (const x of [-1.5, 1.5]) for (const y of [-1.5, 1.5]) for (const z of [-1.5, 1.5]) corners.push([x, y, z]);
+  const edges = corners.flatMap((p, m) => corners.slice(m + 1).filter(q => p.filter((v, x) => v !== q[x]).length === 1).map(q => [p, q]));
+  const beams = [];
+  const gaps = [-1.5, -0.5, 0.5, 1.5].map(v => v * L); // beams run in the gaps between rooms
+  for (const axis of [0, 1, 2]) for (const p of gaps) for (const q of gaps) {
+    const o = axis === 0 ? [0, p, q] : axis === 1 ? [p, 0, q] : [p, q, 0];
+    beams.push({ o, axis, pulse: Math.random() < 0.35 && { ms: 3000 + Math.random() * 5000, at: Math.random() } });
+  }
+  let sky, drawing = 0;
+  const drawSky = now => {
+    const w = root.clientWidth, h = root.clientHeight, dpr = devicePixelRatio || 1;
+    if (sky.width !== Math.round(w * dpr) || sky.height !== Math.round(h * dpr)) { sky.width = Math.round(w * dpr); sky.height = Math.round(h * dpr); }
+    const g = sky.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.lineWidth = 1;
+    const u = parseFloat(root.style.getPropertyValue('--u')), d = 13 * u, near = d - u / 2; // #cubes perspective
+    const cs = getComputedStyle(scene), m = new DOMMatrix(cs.transform), sc = parseFloat(cs.scale) || 1;
+    const P = ([x, y, z]) => { const p = m.transformPoint(new DOMPoint(x * u, y * u, z * u)); return [p.x * sc, p.y * sc, p.z * sc]; };
+    const seg = (p, q) => { // one 3D segment onto the path, cut where it passes behind the viewer
+      if (p[2] > near && q[2] > near) return;
+      if (p[2] > near) [p, q] = [q, p];
+      if (q[2] > near) { const t = (near - p[2]) / (q[2] - p[2]); q = p.map((v, x) => v + (q[x] - v) * t); }
+      const kp = d / (d - p[2]), kq = d / (d - q[2]);
+      g.moveTo(w / 2 + p[0] * kp, h / 2 + p[1] * kp);
+      g.lineTo(w / 2 + q[0] * kq, h / 2 + q[1] * kq);
+    };
+    for (const r of rooms) {
+      g.strokeStyle = `rgb(255 255 255 / ${r.a})`;
+      g.beginPath();
+      for (const [p, q] of edges) seg(P(p.map((v, x) => v + r.at[x])), P(q.map((v, x) => v + r.at[x])));
+      g.stroke();
+    }
+    const along = (b, t) => b.o.map((v, x) => (x === b.axis ? t : v)); // a point on a beam
+    for (let n = 0; n < 10; n++) { // beams, in ten bands: brightest mid-way, gone at the ends
+      const t0 = -22 + n * 4.4;
+      g.strokeStyle = `rgb(255 255 255 / ${(0.2 * Math.sin(Math.PI * (n + 0.5) / 10) ** 2).toFixed(3)})`;
+      g.beginPath();
+      for (const b of beams) seg(P(along(b, t0)), P(along(b, t0 + 4.4)));
+      g.stroke();
+    }
+    if (!still) for (const b of beams) if (b.pulse) { // pulses of light sliding along
+      const t = (now / b.pulse.ms + b.pulse.at) % 1, x = -20.5 + 41 * t;
+      g.strokeStyle = `rgb(255 255 255 / ${(0.9 * Math.sin(Math.PI * t)).toFixed(3)})`;
+      g.beginPath();
+      seg(P(along(b, x - 1.5)), P(along(b, x + 1.5)));
+      g.stroke();
+    }
+    // Keep drawing while shown or still fading out.
+    drawing = stage.dataset.phase === 'tesseract' || +getComputedStyle(sky).opacity > 0 ? requestAnimationFrame(drawSky) : 0;
+  };
   const tesseract = () => {
-    if (!lattice) {
-      const L = 4.5, R = [-2, -1, 0, 1, 2], u = v => `calc(var(--u) * ${v})`;
-      let html = '';
-      for (const a of R) for (const b of R.slice(1, 4)) for (const c of R) {
-        if (!a && !b && !c) continue; // the centre room is the cube itself
-        html += `<div class="room" style="--a: ${(0.45 / (1 + Math.hypot(a, b, c))).toFixed(3)}; transform: translate3d(${u(a * L)}, ${u(b * L)}, ${u(c * L)})">`
-          + faces.map(f => `<span style="transform: ${f} translateZ(${u(1.5)})"></span>`).join('') + '</div>';
-      }
-      const gaps = [-1.5, -0.5, 0.5, 1.5].map(v => v * L); // beams run in the gaps between rooms
-      for (const [axis, turn] of [[0, ''], [1, 'rotateZ(90deg)'], [2, 'rotateY(90deg)']])
-        for (const p of gaps) for (const q of gaps) {
-          const o = axis === 0 ? [0, p, q] : axis === 1 ? [p, 0, q] : [p, q, 0];
-          const pulse = Math.random() < 0.35 ? ' pulse' : '';
-          html += `<b class="beam${pulse}" style="transform: translate3d(${u(o[0])}, ${u(o[1])}, ${u(o[2])}) ${turn}; animation-duration: ${(3 + Math.random() * 5).toFixed(1)}s; animation-delay: -${(Math.random() * 8).toFixed(1)}s"></b>`;
-        }
-      lattice = Object.assign(document.createElement('div'), { className: 'lattice', innerHTML: html });
-      scene.append(lattice);
+    if (!sky) {
+      sky = Object.assign(document.createElement('canvas'), { className: 'lattice' });
+      root.prepend(sky); // behind the pieces
     }
     root.classList.add('ready');
     clearTimeout(settle); quote(false); showTags(false);
     setPhase('tesseract');
+    if (!drawing) drawing = requestAnimationFrame(drawSky);
     place(block, () => Math.random() * 1500);
     glitch();
   };
@@ -438,7 +482,6 @@ const startCubes = () => {
     }, 160);
   }, on);
 
-  let timer = null;
   // Transitions switch on at the first move, so the page always opens on the still block.
   // Heat death: once entropy is full, the box does not close again. The pieces
   // drift apart and the core goes out. On the next step a fresh block forms.
