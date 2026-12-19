@@ -335,7 +335,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   border-color: rgb(255 255 255 / .55);
   backface-visibility: visible;
 }
-.stage:is([data-phase="decompose"], [data-phase="whitebox"], [data-phase="recompose"]) #cubes .core i {
+.stage:is([data-phase="decompose"], [data-phase="whitebox"], [data-phase="recompose"], [data-phase="tesseract"]) #cubes .core i {
   background: var(--hi);
   border-color: var(--hi);
   box-shadow: 0 0 calc(var(--u) * .5) rgb(255 255 255 / .3);
@@ -385,6 +385,45 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 #cubes .axis.y { transform: rotateZ(90deg); }
 #cubes .axis.z { transform: rotateY(90deg); }
 .stage:not([data-phase="blackbox"]) #cubes .axis { opacity: 1; }
+
+/* Tesseract (cubes.js): the block as one room of an endless lattice. Rooms
+   repeat in every direction, fainter with distance (--a); beams of light run
+   through the gaps and off into the dark, some carrying a pulse. --tess fades
+   it all in and out (opacity on a 3D group would flatten it, so each leaf
+   reads it). The floor and axes give way, and the view falls slowly inward. */
+@property --tess { syntax: '<number>'; inherits: true; initial-value: 0; }
+#cubes .lattice { position: absolute; transform-style: preserve-3d; transition: --tess 2.5s; }
+.stage[data-phase="tesseract"] #cubes .lattice { --tess: 1; }
+#cubes .room {
+  position: absolute;
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 3);
+  margin: calc(var(--u) * -1.5);
+  transform-style: preserve-3d;
+}
+#cubes .room span { position: absolute; inset: 0; border: 1px solid rgb(255 255 255 / calc(var(--a) * var(--tess))); }
+#cubes .beam {
+  position: absolute;
+  width: calc(var(--u) * 44);
+  height: 1px;
+  margin-left: calc(var(--u) * -22);
+  background: rgb(255 255 255 / .2);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  opacity: var(--tess);
+}
+#cubes .beam.pulse {
+  background: linear-gradient(90deg, transparent, #fff, transparent) no-repeat, rgb(255 255 255 / .2);
+  background-size: calc(var(--u) * 3) 100%, 100% 100%;
+  animation-name: pulse;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes pulse { from { background-position: 0 0, 0 0; } to { background-position: 100% 0, 0 0; } }
+#cubes .scene { transition: scale 4s cubic-bezier(.4, 0, .2, 1); }
+.stage[data-phase="tesseract"] #cubes .scene { scale: 1.6; transition-duration: 13s; }
+.stage[data-phase="tesseract"] #cubes .floor > :is(.pool, .grid, .shade) { opacity: 0; }
+.stage[data-phase="tesseract"] #cubes .axis { opacity: 0; }
 
 /* Glitch (driven by cubes.js): the rendered image is torn into horizontal bands
    shifted sideways by the #tear SVG filter, sometimes stretched. No easing:

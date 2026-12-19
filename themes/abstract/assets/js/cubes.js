@@ -1,7 +1,8 @@
 // Home page animation: learning by reverse engineering.
 //   unknown    - a solid, opaque 3x3x3 block (a black box)
-// Once entropy reaches 1, the white box dissolves instead (heat death) and a
-// fresh block forms. Easter eggs: type "entropy"; hold Shift over the labels.
+// Once entropy reaches 1, the white box dissolves instead (heat death), then
+// opens into an endless lattice of itself (tesseract), and a fresh block forms.
+// Easter eggs: type "entropy" or "tesseract"; hold Shift over the labels.
 //   decompose  - taken apart in a ripple from the centre outward; pieces turn
 //                to outlines and the hidden centre piece (the core) appears;
 //                a blueprint (floor grid and axes) fades in
@@ -117,7 +118,7 @@ const startCubes = () => {
   // Readout and phase.
   const MOVE = 1800; // ms; matches the #cubes .cube transition in main.css
   const HOLD = 6500; // ms between steps
-  const NAMES = { blackbox: ['01 / 04', 'unknown'], decompose: ['02 / 04', 'decompose'], whitebox: ['03 / 04', 'known'], recompose: ['04 / 04', 'recompose'], heatdeath: ['-- / 04', 'heat death'], lost: ['?? / 04', 'not found'] };
+  const NAMES = { blackbox: ['01 / 04', 'unknown'], decompose: ['02 / 04', 'decompose'], whitebox: ['03 / 04', 'known'], recompose: ['04 / 04', 'recompose'], heatdeath: ['-- / 04', 'heat death'], tesseract: ['∞ / 04', 'tesseract'], lost: ['?? / 04', 'not found'] };
   const write = (scrambled = false) => {
     const f = scrambled ? scramble : s => s;
     const [n, name] = NAMES[stage.dataset.phase];
@@ -330,15 +331,48 @@ const startCubes = () => {
   const resize = () => root.style.setProperty('--u', Math.min(root.clientHeight, root.clientWidth) / 9 + 'px');
   resize();
   addEventListener('resize', () => { resize(); if (stage.classList.contains('read')) layoutTags(); }, on);
+  // Move every piece outside the usual steps: to(n) is where, delay(n) when.
+  const place = (to, delay) => cubes.forEach((c, n) => {
+    const b = to(n), d = delay(n);
+    c.style.setProperty('--delay', d + 'ms');
+    c.style.transform = `translate3d(calc(var(--u) * ${b[0]}), calc(var(--u) * ${-b[1]}), calc(var(--u) * ${b[2]}))`;
+    if (root.classList.contains('ready') && !still) arc(c, at[n], b, d);
+    at[n] = b;
+  });
   // Scatter: every piece drifts off to a random place, unhurried. Heat death and the 404 page.
-  const scatter = () => {
-    cubes.forEach((c, n) => {
-      const b = [0, 0, 0].map(() => (Math.random() * 2 - 1) * 4), d = Math.random() * 3000;
-      c.style.setProperty('--delay', d + 'ms');
-      c.style.transform = `translate3d(calc(var(--u) * ${b[0]}), calc(var(--u) * ${-b[1]}), calc(var(--u) * ${b[2]}))`;
-      if (root.classList.contains('ready') && !still) arc(c, at[n], b, d);
-      at[n] = b;
-    });
+  const scatter = () => place(() => [0, 0, 0].map(() => (Math.random() * 2 - 1) * 4), () => Math.random() * 3000);
+
+  // Tesseract: what comes after heat death (or type "tesseract"). The pieces
+  // fall back into one lit block, and the block turns out to be one room of
+  // an endless lattice: the same room repeated in every direction, fading
+  // into the dark, crossed by beams of light that run off to infinity, with
+  // pulses travelling along them. The view slowly falls inward (main.css).
+  // The lattice is built the first time it is needed.
+  let lattice;
+  const tesseract = () => {
+    if (!lattice) {
+      const L = 4.5, R = [-2, -1, 0, 1, 2], u = v => `calc(var(--u) * ${v})`;
+      let html = '';
+      for (const a of R) for (const b of R.slice(1, 4)) for (const c of R) {
+        if (!a && !b && !c) continue; // the centre room is the cube itself
+        html += `<div class="room" style="--a: ${(0.45 / (1 + Math.hypot(a, b, c))).toFixed(3)}; transform: translate3d(${u(a * L)}, ${u(b * L)}, ${u(c * L)})">`
+          + faces.map(f => `<span style="transform: ${f} translateZ(${u(1.5)})"></span>`).join('') + '</div>';
+      }
+      const gaps = [-1.5, -0.5, 0.5, 1.5].map(v => v * L); // beams run in the gaps between rooms
+      for (const [axis, turn] of [[0, ''], [1, 'rotateZ(90deg)'], [2, 'rotateY(90deg)']])
+        for (const p of gaps) for (const q of gaps) {
+          const o = axis === 0 ? [0, p, q] : axis === 1 ? [p, 0, q] : [p, q, 0];
+          const pulse = Math.random() < 0.35 ? ' pulse' : '';
+          html += `<b class="beam${pulse}" style="transform: translate3d(${u(o[0])}, ${u(o[1])}, ${u(o[2])}) ${turn}; animation-duration: ${(3 + Math.random() * 5).toFixed(1)}s; animation-delay: -${(Math.random() * 8).toFixed(1)}s"></b>`;
+        }
+      lattice = Object.assign(document.createElement('div'), { className: 'lattice', innerHTML: html });
+      scene.append(lattice);
+    }
+    root.classList.add('ready');
+    clearTimeout(settle); quote(false); showTags(false);
+    setPhase('tesseract');
+    place(block, () => Math.random() * 1500);
+    glitch();
   };
 
   // Easter egg, hold Shift while the labels are up: some of them spell out
@@ -387,13 +421,14 @@ const startCubes = () => {
     return;
   }
 
-  // Easter egg, type "entropy": it jumps to 1.000 and the image tears for three
-  // seconds, then settles back where it was.
+  // Easter eggs, typed: "tesseract" opens the lattice; "entropy" jumps to
+  // 1.000 and the image tears for three seconds, then settles back where it was.
   let typed = '';
   addEventListener('keydown', e => {
     if (e.target.closest?.('input, textarea, [contenteditable]') || e.key.length !== 1) return;
-    typed = (typed + e.key.toLowerCase()).slice(-7);
-    if (typed !== 'entropy' || storm || still) return;
+    typed = (typed + e.key.toLowerCase()).slice(-9);
+    if (typed === 'tesseract' && stage.dataset.phase !== 'tesseract') { tesseract(); if (timer) play(HOLD * 2); }
+    if (!typed.endsWith('entropy') || storm || still) return;
     const was = entropy, end = performance.now() + 3000;
     entropy = 1;
     storm = setInterval(() => {
@@ -409,7 +444,8 @@ const startCubes = () => {
   // drift apart and the core goes out. On the next step a fresh block forms.
   const next = () => {
     root.classList.add('ready');
-    if (stage.dataset.phase === 'heatdeath') { step = 0; show(); entropy = 0; write(); return; }
+    if (stage.dataset.phase === 'heatdeath') { tesseract(); return; }
+    if (stage.dataset.phase === 'tesseract') { step = 0; show(); if (entropy >= 1) { entropy = 0; write(); } return; }
     if (entropy >= 1 && step % steps.length === steps.length - 1) {
       clearTimeout(settle); showTags(false); scatter(); setPhase('heatdeath'); glitch();
       return;
@@ -419,7 +455,7 @@ const startCubes = () => {
   const pause = () => { clearTimeout(timer); timer = null; };
   const play = (wait = HOLD) => {
     pause();
-    timer = setTimeout(function tick() { next(); timer = setTimeout(tick, HOLD); }, wait);
+    timer = setTimeout(function tick() { next(); timer = setTimeout(tick, stage.dataset.phase === 'tesseract' ? HOLD * 2 : HOLD); }, wait);
   };
   root.addEventListener('click', () => { next(); if (timer) play(); });
 
