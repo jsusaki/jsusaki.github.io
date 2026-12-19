@@ -47,11 +47,14 @@ const startCubes = () => {
   for (let n = 0; n < 27; n++) {
     const cube = document.createElement('div');
     cube.className = n === CORE ? 'cube core' : 'cube';
-    for (const f of faces) {
+    // Inner faces (against a neighbour in the block) are marked: the closed block hides them (main.css).
+    const inner = [k(n) > 0, k(n) < 2, i(n) > 0, i(n) < 2, j(n) > 0, j(n) < 2];
+    faces.forEach((f, side) => {
       const face = document.createElement('i');
       face.style.transform = f + ' translateZ(calc(var(--u) / 2))';
+      if (inner[side]) face.className = 'in';
       cube.append(face);
-    }
+    });
     scene.append(cube);
     cubes.push(cube);
 

@@ -308,17 +308,23 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
   transform-style: preserve-3d;
 }
 #cubes.ready .cube { transition: transform 1.8s cubic-bezier(.65, 0, .35, 1) var(--delay, 0s); } /* keep in step with MOVE in cubes.js */
-/* Black box: faces in shadow, lit faintly from above, edges drawn as hairlines. */
+/* Black box: faces in shadow, lit faintly from above; one seamless block, no edges. */
 #cubes i {
   position: absolute;
   inset: 0;
   background: #262626;
-  border: 1px solid rgb(255 255 255 / .14);
+  border: 1px solid transparent; /* closed: one seamless block; the edges appear when it opens */
   backface-visibility: hidden;
   transition: background-color 1.2s, border-color 1.2s, box-shadow 1.2s;
   filter: brightness(var(--haze, 1)); /* depth haze: far pieces sink into the dark (cubes.js) */
 }
 #cubes i:nth-child(3), #cubes i:nth-child(4) { background: #161616; }
+.stage[data-phase="blackbox"] #cubes i { filter: none; } /* closed: one block, one shade per side (no per-piece haze) */
+.stage[data-phase="blackbox"] #cubes i.in { visibility: hidden; } /* and no inner faces peeking through the joins */
+.stage[data-phase="blackbox"] #cubes i { outline: 1px solid #262626; } /* each face bleeds 1px over the joins, in its own shade */
+.stage[data-phase="blackbox"] #cubes i:is(:nth-child(3), :nth-child(4)) { outline-color: #161616; }
+.stage[data-phase="blackbox"] #cubes i:nth-child(5) { outline-color: #3a3a3a; }
+.stage[data-phase="blackbox"] #cubes i:nth-child(6) { outline-color: #0b0b0b; }
 #cubes i:nth-child(5) { background: #3a3a3a; }
 #cubes i:nth-child(6) { background: #0b0b0b; }
 /* White box (and on the way there and back): bare structure in hairlines; the core is the one light. */
