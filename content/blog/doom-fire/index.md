@@ -5,20 +5,21 @@ summary = "The PSX Doom fire effect in C and SDL3: a grid of heat values, a 37-c
 repo = "https://github.com/jsusaki/doom_fire"
 +++
 
-This is the fire in the title screen of PSX Doom. It seems as a fluid dynamics, but it is a grid of numbers with one rule applied to every cell every frame. 
+This is the fire in the title screen of PSX Doom. 
+It seems as a fluid dynamics, but it is a grid of bytes with one rule applied to every cell every frame. 
 This is implemented in C99 with [SDL3](https://wiki.libsdl.org/SDL3/FrontPage), following Fabien Sanglard's, [How DOOM fire was done](https://fabiensanglard.net/doom_fire_psx).
 
 ![Doom fire, scarlet rot palette](cover.gif)
 
 ## Heat and palette
 
-The fire is a grid of `FIRE_W * FIRE_H` heat values, one byte per cell, stored row by row:
+The fire is a grid of `FIRE_W * FIRE_H` of heat, one byte per cell, stored row by row:
 
 ```c
 u8 fire_pixels[FIRE_W * FIRE_H]; // cell (x, y) is fire_pixels[y * FIRE_W + x]
 ```
 
-A heat runs from 0 (cold) to 36 (hottest), and is used directly as an index into a 37-colour palette. The original Doom palette goes from black through red, orange and yellow to white:
+A heat runs from 0 (cold) to 36 (hottest), and is used as an index into a 37-colour palette.
 
 ```c
 static const u32 fire_palette[37] = {
@@ -30,8 +31,6 @@ static const u32 fire_palette[37] = {
     0xEFEF7A, 0xFFFFFF
 };
 ```
-
-Row 0 is the top of the screen; the bottom row is the fire source.
 
 ## The algorithm
 
@@ -49,7 +48,8 @@ for (s32 i = 0; i < FIRE_W; i++)
 
 ### 2. Spread
 
-Each frame, every cell copies its heat into the row above, shifted sideways by a random amount. The same random number decides whether the heat drops by one on the way up, so the flame cools as it rises and fades to black:
+Each frame, every cell copies its heat value into the row above, shifted sideways by a random amount. 
+The same random number decides whether the heat value drops by one on the way up, so the flame cools as it rises and fades to black:
 
 ```c
 for (s32 x = 0; x < FIRE_W; x++)
@@ -68,11 +68,11 @@ for (s32 x = 0; x < FIRE_W; x++)
 
 - `wind` pushes the flames left or right.
 - `flame_spread` sets how far they jitter sideways.
-- The random numbers come from a [xorshift](https://en.wikipedia.org/wiki/Xorshift) generator: three shifts and three XORs, cheap enough to call for every cell.
+- The random numbers come from a [xorshift](https://en.wikipedia.org/wiki/Xorshift)
 
 ### 3. Render
 
-Each cell's heat is looked up in the palette and written to a framebuffer, which SDL uploads to a texture and scales up with nearest-neighbour filtering, so the pixels stay sharp:
+Each cell's heat is lookup in the palette and written to a framebuffer, which SDL uploads to a texture and scales up with nearest-neighbour filtering:
 
 ```c
 for (s32 y = 0; y < FIRE_H; y++)
@@ -80,11 +80,15 @@ for (s32 y = 0; y < FIRE_H; y++)
         set_pixel(x, y, fire_palette[fire_pixels[y * FIRE_W + x]]);
 ```
 
-That is the whole effect. The shape of the flames, the tongues breaking off and the flicker all come from that one random shift and decay.
-
 ## Palettes
 
-Besides the original, I added three palettes of my own, switched with keys 1–4: *doom*, *ibis* (black to crimson to pale pink), *teal* (black through sea green to lavender) and *scarlet rot* (black to scarlet to pale rose). The fire above uses scarlet rot. Each strip runs from heat 0 on the left to 36 on the right:
+Besides the original, I added three palettes, switched with keys 1–4: 
+- *doom*
+- *ibis* (black to crimson to pale pink)
+- *teal* (black through sea green to lavender)
+- *scarlet rot* (black to scarlet to pale rose)
+
+The fire above uses scarlet rot. Each strip runs from heat 0 on the left to 36 on the right:
 
 ![The four palettes, heat 0 to 36](palettes.png)
 
@@ -110,6 +114,6 @@ It needs [CMake](https://cmake.org/download) 3.24 or newer and a C compiler. CMa
 
 ## References
 
-- [How DOOM fire was done](https://fabiensanglard.net/doom_fire_psx), Fabien Sanglard
-- [Game Engine Black Book: DOOM](https://fabiensanglard.net/gebbdoom), Fabien Sanglard
-- [DOOM source code](https://github.com/id-Software/DOOM), id Software
+- Fabien Sanglard [How DOOM fire was done](https://fabiensanglard.net/doom_fire_psx)
+- Fabien Sanglard [Game Engine Black Book: DOOM](https://fabiensanglard.net/gebbdoom)
+- id Software [DOOM source code](https://github.com/id-Software/DOOM)
