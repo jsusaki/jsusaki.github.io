@@ -5,7 +5,7 @@ summary = "The PSX Doom fire effect in C and SDL3: a grid of heat values, a 37-c
 repo = "https://github.com/jsusaki/doom_fire"
 +++
 
-This is the fire in the title screen of PSX Doom. 
+This is the fire in the title screen of PSX Doom.
 It seems as if is a fluid simulation, but it is a grid of bytes with heat decay applied to every cell every frame. 
 This is implemented in C99 with [SDL3](https://wiki.libsdl.org/SDL3/FrontPage), following Fabien Sanglard's, [How DOOM fire was done](https://fabiensanglard.net/doom_fire_psx).
 
@@ -107,7 +107,7 @@ The fire above uses scarlet rot. Each strip runs from heat 0 on the left to 36 o
 
 It needs [CMake](https://cmake.org/download) 3.24 or newer and a C compiler. CMake uses an installed SDL3 if it finds one, and otherwise downloads and builds it.
 
-```sh
+```bash
 ./build.sh run    # Linux
 .\build run       # Windows
 ```
