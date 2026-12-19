@@ -290,6 +290,15 @@ const startCubes = () => {
   const show = () => {
     const s = steps[step % steps.length];
     clearTimeout(settle);
+    // Opening the black box, in steps: the blueprint (axes, floor grid) appears,
+    // then the seams between the pieces, then the pieces turn to bare edges and part.
+    const opening = s.name === 'decompose' && !still && stage.dataset.phase === 'blackbox';
+    if (opening && stage.dataset.opening !== 'seams') {
+      stage.dataset.opening = 'blueprint';
+      settle = setTimeout(() => { stage.dataset.opening = 'seams'; settle = setTimeout(show, 1100); }, 900);
+      return;
+    }
+    delete stage.dataset.opening;
     quote(false);
     // From decompose to white box the labels stay up and travel with their pieces.
     const carry = s.name === 'whitebox' && stage.classList.contains('read');

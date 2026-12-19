@@ -319,6 +319,8 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 .stage[data-phase="blackbox"] #cubes i:is(:nth-child(3), :nth-child(4)) { outline-color: #161616; }
 .stage[data-phase="blackbox"] #cubes i:nth-child(5) { outline-color: #3a3a3a; }
 .stage[data-phase="blackbox"] #cubes i:nth-child(6) { outline-color: #0b0b0b; }
+/* Opening (cubes.js): still solid, the seams between the pieces show. */
+.stage[data-opening="seams"] #cubes i { outline: none; border-color: rgb(255 255 255 / .3); }
 #cubes i:nth-child(5) { background: #3a3a3a; }
 #cubes i:nth-child(6) { background: #0b0b0b; }
 /* White box (and on the way there and back): bare structure in hairlines; the core is the one light. */
@@ -360,7 +362,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 .stage[data-phase="decompose"] #cubes .floor .shade { transform: scale(.5); opacity: .7; }
 .stage:is([data-phase="whitebox"], [data-phase="heatdeath"], [data-phase="lost"]) #cubes .floor .shade { transform: scale(.66); opacity: .45; }
 .stage:not([data-phase="blackbox"]) #cubes .floor .pool { opacity: 1; } /* the lit core brightens the floor */
-.stage:not([data-phase="blackbox"]) #cubes .floor .grid { opacity: 1; }
+.stage:is(:not([data-phase="blackbox"]), [data-opening]) #cubes .floor .grid { opacity: 1; } /* first, when opening */
 
 /* Blueprint axes through the core, with a tick per cube size (open box only). */
 #cubes .axis {
@@ -376,7 +378,7 @@ pre { overflow-x: auto; padding: 1.25em 0; border-block: 1px solid var(--line); 
 }
 #cubes .axis.y { transform: rotateZ(90deg); }
 #cubes .axis.z { transform: rotateY(90deg); }
-.stage:not([data-phase="blackbox"]) #cubes .axis { opacity: 1; }
+.stage:is(:not([data-phase="blackbox"]), [data-opening]) #cubes .axis { opacity: 1; }
 
 /* Tesseract (cubes.js): the decomposition carried on without end, drawn on a
    canvas behind the pieces. The floor and axes give way. */
