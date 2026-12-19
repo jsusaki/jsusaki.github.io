@@ -591,7 +591,12 @@ const startCubes = () => {
     const t = (p == null ? -parseFloat(getComputedStyle(scene).animationDelay) * 1000 : p * 120000) + after;
     return after + ((15000 - t) % 30000 + 30000) % 30000;
   };
-  const gap = () => (stage.dataset.phase === 'tesseract' ? HOLD * 2 : steps[(step + 1) % steps.length].name === 'decompose' ? corner(HOLD) : HOLD);
+  const gap = () => {
+    const phase = stage.dataset.phase;
+    if (phase === 'tesseract') return HOLD * 2;
+    if (phase === 'whitebox') return HOLD * 3; // known: time to watch the rings turn
+    return steps[(step + 1) % steps.length].name === 'decompose' ? corner(HOLD) : HOLD;
+  };
   const play = (wait = gap()) => {
     pause();
     timer = setTimeout(function tick() { next(); timer = setTimeout(tick, gap()); }, wait);
