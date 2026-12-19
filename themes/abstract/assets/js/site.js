@@ -9,7 +9,7 @@
   //                    switches, table of contents, lists, cards, prev/next, footer
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const decode = (el, ms) => {
-    if (still || !el || el.dataset.decoding) return;
+    if (still || !el || 'decoding' in el.dataset) return; // running: a restart would keep the noise as the text
     el.dataset.decoding = '';
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
     while (walker.nextNode()) nodes.push([walker.currentNode, walker.currentNode.data]);
