@@ -1,11 +1,11 @@
 +++
 title = "Scarlet Butterfly"
 date = 2026-12-28
-summary = "A short, quiet game about letting go."
+summary = "A small artistic concept game about rebirth."
 toc = false # the game is wider than the text
 +++
 
-A short, quiet game about letting go. There is nothing to win and nothing to lose. Take your time.
+A small artistic concept game about rebirth.
 
 {{< game >}}
 
