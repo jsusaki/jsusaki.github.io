@@ -11,7 +11,7 @@ content/about.md                   About + contact (/contact/ redirects here)
 content/blog/_index.md             blog section; `view = "list"` shows a dated list
 content/blog/<slug>/index.md       one folder per post
 content/projects/<slug>/index.md   one folder per project
-static/                            files served as-is (favicons)
+static/                            files served as-is (favicons, and web games in projects/<slug>/play/, shown with {{< game >}})
 themes/abstract/                   the theme, edit freely
   layouts/baseof.html              page shell
   layouts/home.html                home: cube animation, intro, 5 most recent pages
