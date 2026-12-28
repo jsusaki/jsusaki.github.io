@@ -24,5 +24,3 @@ Written in C++ with SDL3, and built for the browser with Emscripten.
 | Tab | Another set of wings |
 
 At the edge she stops. Hold on towards the drop and she lets herself go.
-
-Started for PROCJAM 2025.
