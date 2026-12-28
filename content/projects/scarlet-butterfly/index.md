@@ -9,6 +9,18 @@ A short, quiet game about letting go. There is nothing to win and nothing to los
 
 {{< game >}}
 
-Played with the arrow keys or WASD, and Space. [Open it in the full window](play/index.html).
+It needs a keyboard and about 3 MB. You can also [play it in the full window](play/index.html).
 
-Started for PROCJAM 2025. Made with C++ and SDL3.
+## Controls
+
+| Key | |
+|:-|:-|
+| A, D or ←, → | Walk, and steer in flight |
+| W, ↑ or Space | Leave the lotus, and rise in flight |
+| S or ↓ | Sink in flight |
+| Space | Jump |
+| Tab | Another set of wings |
+
+At the edge she stops. Hold on towards the drop and she lets herself go.
+
+Started for PROCJAM 2025. Written in C++ with SDL3, and built for the browser with Emscripten.
