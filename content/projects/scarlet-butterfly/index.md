@@ -23,4 +23,6 @@ Written in C++ with SDL3, and built for the browser with Emscripten.
 | Space | Jump |
 | Tab | Another set of wings |
 
+On a phone, held sideways: hold the left or right side to walk and steer, slide up to jump and rise, down to sink.
+
 At the edge she stops. Hold on towards the drop and she lets herself go.
