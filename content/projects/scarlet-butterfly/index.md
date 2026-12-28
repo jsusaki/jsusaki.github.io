@@ -9,7 +9,9 @@ A small artistic concept game about rebirth.
 
 {{< game >}}
 
-It needs a keyboard and about 3 MB. You can also [play it in the full window](play/index.html).
+[Fullscreen](play/index.html)
+
+Written in C++ with SDL3, and built for the browser with Emscripten.
 
 ## Controls
 
@@ -23,4 +25,4 @@ It needs a keyboard and about 3 MB. You can also [play it in the full window](pl
 
 At the edge she stops. Hold on towards the drop and she lets herself go.
 
-Started for PROCJAM 2025. Written in C++ with SDL3, and built for the browser with Emscripten.
+Started for PROCJAM 2025.
