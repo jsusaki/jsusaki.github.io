@@ -13,6 +13,8 @@ A small artistic concept game about rebirth.
 
 Written in C++ with SDL3, and built for the browser with Emscripten.
 
+The sound of the rain is from [Ethereal Solitude](https://leveluptime.net) by Limen_dev.
+
 ## Controls
 
 | Key | |
