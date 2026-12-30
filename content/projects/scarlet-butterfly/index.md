@@ -11,16 +11,12 @@ toc = false # the game is wider than the text
 
 ## Controls
 
-| Key | |
-|:-|:-|
-| A, D or ←, → | Walk, and steer in flight |
-| W, ↑ or Space | Leave the lotus, and rise in flight |
-| S or ↓ | Sink in flight |
-| Space | Jump |
-| Tab | Another set of wings |
-| M | Sound on or off |
-
-On a phone, held sideways: hold the left or right side to walk and steer, slide up to jump and rise, down to sink.
+| | Keyboard | Phone, held sideways |
+|:-|:-|:-|
+| **Move** | A, D or ←, → | Hold the left or right side |
+| **Jump** | Space | Slide up |
+| **Fly** | W, S or ↑, ↓ | Slide up or down |
+| **Sound** | M | |
 
 At the edge she stops. Hold on towards the drop and she lets herself go.
 
