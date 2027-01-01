@@ -1,5 +1,5 @@
 +++
-title = "Scarlet Butterfly"
+title = "Shoreless"
 date = 2026-12-28
 summary = "A small artistic concept game about rebirth."
 toc = false # the game is wider than the text
