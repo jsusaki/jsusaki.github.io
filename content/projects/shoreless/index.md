@@ -1,5 +1,6 @@
 +++
 title = "Shoreless"
+aliases = ["/projects/scarlet-butterfly/"] # its first name: links from then still work
 date = 2026-12-28
 summary = "A small artistic concept game about rebirth."
 toc = false # the game is wider than the text
